@@ -1,0 +1,713 @@
+<title>Licht door lood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&family=Karla:wght@400;500;700&family=Newsreader:wght@300;400;500&display=swap">
+
+<style>
+  :root{
+    --ground:#ECEFEC;
+    --surface:#F8FAF8;
+    --surface-2:#E1E7E2;
+    --ink:#15181C;
+    --ink-2:#535C60;
+    --ink-3:#7C8589;
+    --line:#C6CDC8;
+    --lead:#15181C;
+    --accent:#1B4F9B;
+    --accent-2:#153F7D;
+    --shadow:0 1px 2px rgba(21,24,28,.06), 0 12px 32px -18px rgba(21,24,28,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E1014;
+      --surface:#171B21;
+      --surface-2:#1F242B;
+      --ink:#E7ECE8;
+      --ink-2:#9BA5A8;
+      --ink-3:#798387;
+      --line:#2B313A;
+      --lead:#000000;
+      --accent:#84ACEC;
+      --accent-2:#A9C6F5;
+      --shadow:0 1px 2px rgba(0,0,0,.5), 0 16px 40px -20px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E1014;
+    --surface:#171B21;
+    --surface-2:#1F242B;
+    --ink:#E7ECE8;
+    --ink-2:#9BA5A8;
+    --ink-3:#798387;
+    --line:#2B313A;
+    --lead:#000000;
+    --accent:#84ACEC;
+    --accent-2:#A9C6F5;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 16px 40px -20px rgba(0,0,0,.8);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+    font-size:16.5px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin-inline:auto;padding-inline:clamp(20px,5vw,44px)}
+  .prose{max-width:64ch}
+
+  h1,h2,h3,h4{text-wrap:balance;margin:0}
+  h1{
+    font-size:clamp(2.6rem,7vw,4.6rem);
+    line-height:1.02;
+    font-weight:600;
+    letter-spacing:-.028em;
+  }
+  h2{font-size:clamp(1.5rem,3.4vw,2.05rem);line-height:1.14;font-weight:600;letter-spacing:-.02em}
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:-.008em}
+  p{margin:0}
+
+  .eyebrow{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.7rem;
+    font-weight:500;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .muted{color:var(--ink-2)}
+  .small{font-size:.9rem;line-height:1.55}
+
+  /* ── loodlijn: hairline over de volle breedte met een dikke aanzet links ── */
+  .rule{
+    height:3px;
+    border:0;
+    margin:0;
+    background:
+      linear-gradient(to right, var(--lead) 0 68px, transparent 68px) top left/100% 3px no-repeat,
+      linear-gradient(to right, var(--line) 0 100%) top left/100% 1px no-repeat;
+  }
+
+  section{padding-block:clamp(52px,8vw,88px)}
+  .sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:38px}
+  .sec-head .lede{max-width:60ch;color:var(--ink-2);font-size:1.05rem}
+
+  /* ── hero ── */
+  .hero{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);
+    gap:clamp(28px,5vw,64px);
+    align-items:center;
+    padding-block:clamp(48px,9vw,104px);
+  }
+  .hero-copy{display:flex;flex-direction:column;gap:22px}
+  .deck{font-size:clamp(1.05rem,2.1vw,1.22rem);line-height:1.55;color:var(--ink-2);max-width:52ch}
+  .deck strong{color:var(--ink);font-weight:500}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:8px 20px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.74rem;letter-spacing:.06em;color:var(--ink-3);
+    padding-top:6px;border-top:1px solid var(--line);
+  }
+  .panel-wrap{display:flex;justify-content:center}
+  .panel{
+    width:100%;max-width:340px;height:auto;
+    filter:drop-shadow(0 24px 48px rgba(21,24,28,.28));
+  }
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .panel{max-width:250px}
+    .panel-wrap{justify-content:flex-start}
+  }
+  .sweep{mix-blend-mode:screen;animation:sweep 2.6s cubic-bezier(.35,0,.15,1) .45s both}
+  @keyframes sweep{from{transform:translateX(-30px)}to{transform:translateX(560px)}}
+  @media (prefers-reduced-motion: reduce){ .sweep{animation:none;opacity:0} }
+
+  /* ── kaarten ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .card{background:var(--surface);padding:22px 22px 26px;display:flex;flex-direction:column;gap:9px}
+  .card .k{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .card p{font-size:.95rem;line-height:1.55;color:var(--ink-2)}
+
+  /* ── richtingen ── */
+  .dirs{display:flex;flex-direction:column;gap:clamp(26px,4vw,40px)}
+  .dir{
+    border:1px solid var(--line);
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(280px,.72fr);
+  }
+  @media (max-width:860px){ .dir{grid-template-columns:1fr} }
+  .dir-body{padding:clamp(22px,3.4vw,34px);display:flex;flex-direction:column;gap:20px;min-width:0}
+  .dir-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+  .dir-title .num{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;letter-spacing:.14em;
+    color:var(--ink-3);border:1px solid var(--line);padding:2px 7px;
+  }
+  .dir-thesis{font-size:1.02rem;color:var(--ink-2);max-width:52ch}
+
+  .swatches{display:flex;flex-wrap:wrap;gap:0}
+  .sw{flex:1 1 64px;min-width:64px}
+  .sw i{display:block;height:44px;border:1px solid rgba(0,0,0,.14)}
+  .sw span{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.66rem;color:var(--ink-3);padding-top:6px;letter-spacing:.02em}
+
+  .specimen{padding:20px 22px;border:1px solid var(--line)}
+  .specimen .big{font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1.06;display:block}
+  .specimen .sub{font-size:.9rem;line-height:1.5;display:block;margin-top:10px;max-width:44ch}
+  .specimen .names{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.66rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-3);margin-top:14px;display:block;
+  }
+
+  .pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+  .pros h4{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-bottom:8px}
+  .pros ul{margin:0;padding-left:1.05em;display:flex;flex-direction:column;gap:5px}
+  .pros li{font-size:.92rem;line-height:1.5;color:var(--ink-2)}
+  .pros .plus h4{color:var(--accent)}
+  .pros .minus h4{color:var(--ink-3)}
+
+  /* mini-wireframe, in de kleuren van de richting zelf */
+  .mock{padding:clamp(20px,3vw,30px);display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line)}
+  @media (max-width:860px){ .mock{border-left:0;border-top:1px solid var(--line)} }
+  .frame{width:100%;max-width:280px;aspect-ratio:3/4;padding:14px;display:flex;flex-direction:column;gap:9px;font-size:0}
+  .bar{height:7px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1}
+  .cell{width:100%;height:100%}
+  .stack{display:flex;flex-direction:column;gap:6px;flex:1}
+
+  /* ── aanbeveling ── */
+  .rec{
+    border:1px solid var(--line);
+    border-left:4px solid var(--accent);
+    background:var(--surface);
+    padding:clamp(22px,3.2vw,32px);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .rec h3{font-size:1.22rem}
+  .rec p{color:var(--ink-2);max-width:62ch}
+
+  /* ── tabellen / lijsten ── */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+  table{border-collapse:collapse;width:100%;min-width:560px}
+  th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.94rem;line-height:1.5}
+  thead th{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.66rem;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-3);font-weight:500;background:var(--surface-2);
+  }
+  tbody tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:500;white-space:nowrap}
+  td.d{color:var(--ink-2);font-weight:400;white-space:normal}
+  .tag{
+    display:inline-block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.64rem;
+    letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--accent);
+    color:var(--accent);white-space:nowrap;
+  }
+
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .check{background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:7px}
+  .check .t{font-weight:600;font-size:.97rem;display:flex;gap:9px;align-items:baseline}
+  .check .t em{font-family:"IBM Plex Mono",ui-monospace,monospace;font-style:normal;font-size:.68rem;color:var(--accent);letter-spacing:.08em}
+  .check p{font-size:.9rem;line-height:1.55;color:var(--ink-2)}
+
+  ol.phases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+  ol.phases li{background:var(--surface);padding:20px 22px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start}
+  ol.phases .n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;letter-spacing:.1em;color:var(--ink-3);padding-top:3px}
+  ol.phases h3{margin-bottom:5px}
+  ol.phases p{color:var(--ink-2);font-size:.94rem;max-width:60ch}
+
+  ul.qs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+  ul.qs li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
+  ul.qs li:last-child{border-bottom:0}
+  ul.qs .q{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;color:var(--accent);letter-spacing:.1em}
+  ul.qs p{font-size:.97rem}
+  ul.qs .why{color:var(--ink-3);font-size:.87rem;display:block;margin-top:3px}
+
+  footer{padding-block:44px 60px;color:var(--ink-3);font-size:.87rem}
+  a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Concept · glas-in-loodportfolio</span>
+      <h1>Licht door lood</h1>
+      <p class="deck">Een portfolio voor glas in lood heeft één probleem dat geen enkele andere portfoliosite heeft: <strong>het werk bestaat pas als er licht doorheen valt.</strong> Een paneel op een tafel is grijs glas met loodstrips ertussen. Datzelfde paneel in een raam is het werk. Alles hieronder — de kleuren, de fotografie, de indeling — volgt daaruit.</p>
+      <p class="deck">Drie visuele richtingen, een sitemap en een bouwplan. Kies een richting, dan bouw ik hem.</p>
+      <div class="meta">
+        <span>3 richtingen</span>
+        <span>1 aanbeveling</span>
+        <span>4 bouwfases</span>
+        <span>Concept v1</span>
+      </div>
+    </div>
+    <div class="panel-wrap">
+      <svg class="panel" viewBox="0 0 400 560" role="img" aria-label="Geometrisch glas-in-loodpaneel met velden in kobaltblauw, amber, robijnrood en helder glas">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="42%" r="72%">
+            <stop offset="0%" stop-color="#FFFCF2"/>
+            <stop offset="100%" stop-color="#E4E9E4"/>
+          </radialGradient>
+          <linearGradient id="sweepg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity=".5"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <clipPath id="panelclip"><rect x="8" y="8" width="384" height="544"/></clipPath>
+        </defs>
+
+        <rect x="8" y="8" width="384" height="544" fill="url(#glow)"/>
+
+        <g stroke="#15181C" stroke-width="5" fill-opacity=".92" shape-rendering="geometricPrecision">
+          <!-- rij A -->
+          <rect x="8"   y="8"   width="104" height="124" fill="#E3EDE9"/>
+          <rect x="112" y="8"   width="96"  height="124" fill="#BFD6E6"/>
+          <rect x="208" y="8"   width="88"  height="124" fill="#E3EDE9"/>
+          <rect x="296" y="8"   width="96"  height="124" fill="#F0DCB0"/>
+          <!-- rij B -->
+          <rect x="8"   y="132" width="104" height="120" fill="#2B5CA6"/>
+          <rect x="112" y="132" width="96"  height="120" fill="#E3EDE9"/>
+          <rect x="208" y="132" width="88"  height="120" fill="#A22E3C"/>
+          <rect x="296" y="132" width="96"  height="120" fill="#E3EDE9"/>
+          <!-- rij C: smalle band -->
+          <rect x="8"   y="252" width="48" height="40" fill="#DFA53C"/>
+          <rect x="56"  y="252" width="48" height="40" fill="#E3EDE9"/>
+          <rect x="104" y="252" width="48" height="40" fill="#2B5CA6"/>
+          <rect x="152" y="252" width="48" height="40" fill="#E3EDE9"/>
+          <rect x="200" y="252" width="48" height="40" fill="#DFA53C"/>
+          <rect x="248" y="252" width="48" height="40" fill="#E3EDE9"/>
+          <rect x="296" y="252" width="48" height="40" fill="#2B5CA6"/>
+          <rect x="344" y="252" width="48" height="40" fill="#E3EDE9"/>
+          <!-- rij D -->
+          <rect x="8"   y="292" width="104" height="128" fill="#E3EDE9"/>
+          <polygon points="8,420 112,292 112,420" fill="#4C8C79"/>
+          <rect x="112" y="292" width="96"  height="128" fill="#E3EDE9"/>
+          <rect x="208" y="292" width="88"  height="128" fill="#24508F"/>
+          <rect x="296" y="292" width="96"  height="128" fill="#E3EDE9"/>
+          <!-- rij E -->
+          <rect x="8"   y="420" width="104" height="132" fill="#DFA53C"/>
+          <rect x="112" y="420" width="96"  height="132" fill="#E3EDE9"/>
+          <rect x="208" y="420" width="88"  height="132" fill="#E3EDE9"/>
+          <rect x="296" y="420" width="96"  height="132" fill="#2B5CA6"/>
+          <rect x="320" y="444" width="48"  height="48"  fill="#A22E3C"/>
+        </g>
+
+        <rect x="8" y="8" width="384" height="544" fill="none" stroke="#15181C" stroke-width="11"/>
+        <g clip-path="url(#panelclip)">
+          <rect class="sweep" x="-160" y="0" width="150" height="560" fill="url(#sweepg)"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Uitgangspunten</span>
+      <h2>Waar we op sturen</h2>
+      <p class="lede">Voordat we over kleuren praten: dit zijn de aannames waar het ontwerp op rust. Klopt er één niet, dan verandert de rest mee.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="k">Wie er kijkt</span>
+        <h3>Twee soorten bezoekers</h3>
+        <p>Mensen die iets willen laten maken — particulier, architect, kerk of monumentbeheerder — en mensen die het werk gewoon mooi vinden. De eerste groep zoekt bewijs van vakmanschap, de tweede wil kijken. Beide moeten binnen tien seconden zien wat hij maakt.</p>
+      </div>
+      <div class="card">
+        <span class="k">Wat de site moet doen</span>
+        <h3>Tonen, bewijzen, bereikbaar zijn</h3>
+        <p>Het werk groot en goed laten zien. Laten voelen dat er handwerk en jaren ervaring achter zitten. En contact opnemen zonder drempel — één klik, geen formulier van twaalf velden.</p>
+      </div>
+      <div class="card">
+        <span class="k">Het echte risico</span>
+        <h3>De foto's, niet het ontwerp</h3>
+        <p>Een gemiddelde site met goede tegenlichtfoto's verslaat een prachtige site met foto's die met flits tegen een muur zijn gemaakt. Daarom staat er verderop een fotografiehoofdstuk — dat is geen bijzaak, dat is het halve project.</p>
+      </div>
+      <div class="card">
+        <span class="k">Wat we vermijden</span>
+        <h3>Kerkraam-cliché</h3>
+        <p>Gotische letters, perkamentachtergronden, duifjes. Het werk is misschien eeuwenoud vakmanschap, maar de site is van nu. Het lood levert de structuur, het glas levert de kleur — de site zelf blijft stil.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Drie richtingen</span>
+      <h2>Dezelfde inhoud, drie karakters</h2>
+      <p class="lede">Elke richting heeft een eigen palet, een eigen lettercombinatie en een eigen indeling. De letters hieronder zijn echt — je ziet precies wat je krijgt.</p>
+    </div>
+
+    <div class="dirs">
+
+      <!-- RICHTING A -->
+      <article class="dir">
+        <div class="dir-body">
+          <div class="dir-title">
+            <span class="num">A</span>
+            <h3 style="font-size:1.5rem">Tegenlicht</h3>
+          </div>
+          <p class="dir-thesis">De site is de donkere ruimte, de foto's zijn de ramen. Bijna zwarte achtergrond, alles eromheen stil, en het glas is het enige dat licht geeft. Zo zie je glas in lood ook in het echt: je staat in het donker en kijkt naar het licht.</p>
+
+          <div class="swatches">
+            <div class="sw"><i style="background:#0B0D11"></i><span>#0B0D11</span></div>
+            <div class="sw"><i style="background:#15191F"></i><span>#15191F</span></div>
+            <div class="sw"><i style="background:#EDEAE3"></i><span>#EDEAE3</span></div>
+            <div class="sw"><i style="background:#C9A24A"></i><span>#C9A24A</span></div>
+            <div class="sw"><i style="background:#3C6FB8"></i><span>#3C6FB8</span></div>
+          </div>
+
+          <div class="specimen" style="background:#0B0D11;border-color:#252A32">
+            <span class="big" style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:#EDEAE3">Raam voor een woonhuis, Rotterdam</span>
+            <span class="sub" style="font-family:'Archivo',Arial,sans-serif;color:#98A0A8">1180 × 640 mm · antiekglas en opaal · loodzetting · 2024. Ontworpen samen met de bewoners, gericht op het ochtendlicht.</span>
+            <span class="names" style="color:#6E767E">Cormorant Garamond 300 &nbsp;/&nbsp; Archivo 400</span>
+          </div>
+
+          <div class="pros">
+            <div class="plus">
+              <h4>Sterk</h4>
+              <ul>
+                <li>Kleuren in het glas springen eruit zonder dat je ze hoeft te versterken</li>
+                <li>Ziet er meteen duur en modern uit</li>
+                <li>Losse foto's van wisselende kwaliteit vallen minder op</li>
+              </ul>
+            </div>
+            <div class="minus">
+              <h4>Let op</h4>
+              <ul>
+                <li>Vraagt om echt goede, uitgesneden foto's — rommelige achtergronden vallen juist óp</li>
+                <li>Lange stukken tekst lezen zwaarder op donker</li>
+                <li>Print van een projectpagina wordt lelijk (op te lossen)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="mock" style="background:#0B0D11">
+          <div class="frame" style="background:#0B0D11;border:1px solid #252A32">
+            <div class="bar" style="background:#3A414A;width:38%"></div>
+            <div class="grid2" style="gap:9px">
+              <div class="cell" style="background:linear-gradient(150deg,#3C6FB8,#1E3E6B)"></div>
+              <div class="cell" style="background:linear-gradient(150deg,#C9A24A,#6E4E18)"></div>
+              <div class="cell" style="background:linear-gradient(150deg,#9E2E3A,#4A151C)"></div>
+              <div class="cell" style="background:linear-gradient(150deg,#4C8C79,#1F3D35)"></div>
+            </div>
+            <div class="bar" style="background:#1C2129;width:64%"></div>
+            <div class="bar" style="background:#1C2129;width:48%"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RICHTING B -->
+      <article class="dir">
+        <div class="dir-body">
+          <div class="dir-title">
+            <span class="num">B</span>
+            <h3 style="font-size:1.5rem">Atelier</h3>
+          </div>
+          <p class="dir-thesis">Licht, rustig en documentair. Niet alleen het eindresultaat, maar ook de werktekening, het snijden, het solderen, de handen. De site vertelt hoe een raam ontstaat — en verkoopt daarmee de maker, niet alleen het paneel.</p>
+
+          <div class="swatches">
+            <div class="sw"><i style="background:#F4F2ED"></i><span>#F4F2ED</span></div>
+            <div class="sw"><i style="background:#E2DED4"></i><span>#E2DED4</span></div>
+            <div class="sw"><i style="background:#2A2722"></i><span>#2A2722</span></div>
+            <div class="sw"><i style="background:#7C6A52"></i><span>#7C6A52</span></div>
+            <div class="sw"><i style="background:#2E6E63"></i><span>#2E6E63</span></div>
+          </div>
+
+          <div class="specimen" style="background:#F4F2ED;border-color:#D6D1C6">
+            <span class="big" style="font-family:'Newsreader',Georgia,serif;font-weight:400;color:#2A2722">Van werktekening tot raam</span>
+            <span class="sub" style="font-family:'Karla',Arial,sans-serif;color:#5C564C">De tekening op ware grootte gaat als eerste op de werkbank. Elk stuk glas wordt met de hand gesneden, gekropen en in de loodstrip gezet — een raam van een vierkante meter telt al gauw tweehonderd stukken.</span>
+            <span class="names" style="color:#8A8377">Newsreader 400 &nbsp;/&nbsp; Karla 400</span>
+          </div>
+
+          <div class="pros">
+            <div class="plus">
+              <h4>Sterk</h4>
+              <ul>
+                <li>Bouwt vertrouwen op bij mensen die een opdracht overwegen</li>
+                <li>Werkfoto's met de telefoon passen er prima in</li>
+                <li>Rustig, prettig leesbaar, ouderwets in de goede zin</li>
+              </ul>
+            </div>
+            <div class="minus">
+              <h4>Let op</h4>
+              <ul>
+                <li>Vraagt meer tekst en meer procesfoto's — dus meer werk van hem</li>
+                <li>Warme lichte achtergrond vlakt sommige glaskleuren af</li>
+                <li>Kan snel gezellig worden in plaats van strak</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="mock" style="background:#F4F2ED">
+          <div class="frame" style="background:#F4F2ED;border:1px solid #D6D1C6">
+            <div class="bar" style="background:#2A2722;width:44%;height:9px"></div>
+            <div class="cell" style="background:linear-gradient(160deg,#C9B99A,#8E7A57);flex:1.3"></div>
+            <div class="grid3">
+              <div class="cell" style="background:#2E6E63"></div>
+              <div class="cell" style="background:#D6D1C6"></div>
+              <div class="cell" style="background:#7C6A52"></div>
+            </div>
+            <div class="bar" style="background:#D6D1C6;width:88%"></div>
+            <div class="bar" style="background:#D6D1C6;width:70%"></div>
+            <div class="bar" style="background:#D6D1C6;width:52%"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- RICHTING C -->
+      <article class="dir">
+        <div class="dir-body">
+          <div class="dir-title">
+            <span class="num">C</span>
+            <h3 style="font-size:1.5rem">Loodlijn</h3>
+          </div>
+          <p class="dir-thesis">De site is zelf opgebouwd als een glas-in-loodraam: een strak raster van dunne zwarte lijnen, waarin elk project een veld is. Geen ronde hoeken, geen schaduwen, geen versiering — alleen lijnen, wit en de kleur die uit het glas komt.</p>
+
+          <div class="swatches">
+            <div class="sw"><i style="background:#FFFFFF"></i><span>#FFFFFF</span></div>
+            <div class="sw"><i style="background:#EBEDEC"></i><span>#EBEDEC</span></div>
+            <div class="sw"><i style="background:#101214"></i><span>#101214</span></div>
+            <div class="sw"><i style="background:#5B6467"></i><span>#5B6467</span></div>
+            <div class="sw"><i style="background:#1B4F9B"></i><span>#1B4F9B</span></div>
+          </div>
+
+          <div class="specimen" style="background:#FFFFFF;border-color:#101214">
+            <span class="big" style="font-family:'Archivo',Arial,sans-serif;font-weight:700;letter-spacing:-.035em;color:#101214">Bovenlicht · nr. 042</span>
+            <span class="sub" style="font-family:'IBM Plex Mono',monospace;color:#5B6467;font-size:.82rem;line-height:1.7">TECHNIEK &nbsp;loodzetting<br>GLAS &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;antiek, gebrandschilderd<br>MAAT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;820 × 410 mm<br>JAAR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2023</span>
+            <span class="names" style="color:#8A9194">Archivo 700 &nbsp;/&nbsp; IBM Plex Mono 400</span>
+          </div>
+
+          <div class="pros">
+            <div class="plus">
+              <h4>Sterk</h4>
+              <ul>
+                <li>Het meest eigen concept — dit ziet er nergens anders zo uit</li>
+                <li>Schaalt moeiteloos naar honderd projecten</li>
+                <li>Werkt goed als hij ook met architecten praat</li>
+              </ul>
+            </div>
+            <div class="minus">
+              <h4>Let op</h4>
+              <ul>
+                <li>Streng en zakelijk — kan koel overkomen voor particulieren</li>
+                <li>Het raster is onvergeeflijk: foto's moeten op maat bijgesneden worden</li>
+                <li>Weinig ruimte voor sfeer en verhaal</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="mock" style="background:#EBEDEC">
+          <div class="frame" style="background:#101214;border:3px solid #101214;gap:2px;padding:3px">
+            <div class="grid2" style="gap:2px;flex:none;height:34%">
+              <div class="cell" style="background:#FFFFFF"></div>
+              <div class="cell" style="background:#1B4F9B"></div>
+            </div>
+            <div class="grid3" style="gap:2px;flex:none;height:26%">
+              <div class="cell" style="background:#C9A24A"></div>
+              <div class="cell" style="background:#FFFFFF"></div>
+              <div class="cell" style="background:#FFFFFF"></div>
+            </div>
+            <div class="grid2" style="gap:2px;flex:1">
+              <div class="cell" style="background:#FFFFFF"></div>
+              <div class="cell" style="background:#9E2E3A"></div>
+              <div class="cell" style="background:#4C8C79"></div>
+              <div class="cell" style="background:#FFFFFF"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Aanbeveling</span>
+      <h2>Wat ik zou doen</h2>
+    </div>
+    <div class="rec">
+      <h3>Richting A als basis, met het atelier-hoofdstuk uit B en de specificaties uit C.</h3>
+      <p><strong>A</strong> wint omdat het het materiaal het beste dient: op een donkere achtergrond doet gekleurd glas precies wat het in een raam ook doet. Het is bovendien de richting die het snelst indruk maakt op iemand die voor het eerst op de site komt.</p>
+      <p>Maar A alleen verkoopt geen opdrachten. Daarom komt er één pagina bij in de geest van <strong>B</strong> — "In het atelier" — met werktekeningen, handen en gereedschap, zodat een bezoeker begrijpt wat hij koopt. En elke projectpagina krijgt het nuchtere specificatieblok uit <strong>C</strong>: maat, techniek, glassoort, jaar, locatie. Dat blok is wat een architect of monumentbeheerder daadwerkelijk zoekt.</p>
+      <p class="small muted">Vindt je vader donker te somber — dat gebeurt vaker dan je denkt — dan is B de veilige tweede keuze en blijft de rest van dit plan gewoon staan.</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Structuur</span>
+      <h2>Sitemap</h2>
+      <p class="lede">Klein houden. Vijf pagina's die af zijn werken beter dan twaalf die half gevuld blijven.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Pagina</th><th>Doel</th><th>Fase</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Home</td><td class="d">Groot beeld van één sterk raam, daaronder zes tot negen uitgelichte projecten en één zin over wie hij is. Meer niet.</td><td><span class="tag">Fase 1</span></td></tr>
+          <tr><td>Werk</td><td class="d">Alle projecten in een raster. Filters op techniek (loodzetting, Tiffany, brandschilderen) en op type (woonhuis, kerk, restauratie) zodra er meer dan vijftien projecten staan.</td><td><span class="tag">Fase 1</span></td></tr>
+          <tr><td>Werk / project</td><td class="d">De kern van de site. Eén raam, groot, met detailfoto's, het specificatieblok en een kort verhaal. Zie hieronder.</td><td><span class="tag">Fase 1</span></td></tr>
+          <tr><td>Atelier</td><td class="d">Wie hij is, hoe lang hij dit doet, hoe een raam ontstaat. Procesfoto's. Dit is de pagina die twijfelaars over de streep trekt.</td><td><span class="tag">Fase 2</span></td></tr>
+          <tr><td>Opdracht &amp; contact</td><td class="d">Wat hij aanneemt, hoe het traject loopt, wat het ongeveer kost (of in elk geval: waar de prijs van afhangt), en hoe je hem bereikt.</td><td><span class="tag">Fase 1</span></td></tr>
+          <tr><td>Technieken</td><td class="d">Uitleg van loodzetting, Tiffany-techniek, brandschilderen en restauratie. Goed voor bezoekers én voor vindbaarheid in Google.</td><td><span class="tag">Fase 3</span></td></tr>
+          <tr><td>Te koop</td><td class="d">Alleen als hij losse panelen verkoopt. Geen webshop — een lijst met foto, maat, prijs en een mailknop is genoeg.</td><td><span class="tag">Later</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Detail</span>
+      <h2>Anatomie van een projectpagina</h2>
+      <p class="lede">Dit is het sjabloon dat we voor elk project invullen. Hoe strakker dit vastligt, hoe makkelijker hij er later zelf projecten aan toevoegt.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Onderdeel</th><th>Inhoud</th><th>Verplicht</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hoofdbeeld</td><td class="d">Het raam in tegenlicht, recht van voren, op zijn plek in het gebouw als dat kan. Beeldvullend.</td><td>Ja</td></tr>
+          <tr><td>Titel &amp; plaats</td><td class="d">"Bovenlicht voor een jaren-30 woning, Delft". Concreet, geen kunstzinnige titels.</td><td>Ja</td></tr>
+          <tr><td>Specificaties</td><td class="d">Maat in mm, techniek, glassoorten, jaar, opdrachtgever (mag anoniem: "particulier").</td><td>Ja</td></tr>
+          <tr><td>Detailfoto's</td><td class="d">Twee tot vier: een soldeerverbinding van dichtbij, een stuk gebrandschilderd glas, de rand met het zetlood.</td><td>Ja</td></tr>
+          <tr><td>Verhaal</td><td class="d">Vijf tot tien zinnen: wat vroeg de klant, welk probleem loste dit op, wat was lastig. In zijn eigen woorden.</td><td>Aanbevolen</td></tr>
+          <tr><td>Werktekening</td><td class="d">Foto of scan van de cartoon op ware grootte. Dit is het meest onderschatte beeld van de hele site.</td><td>Als aanwezig</td></tr>
+          <tr><td>Vorige / volgende</td><td class="d">Doorklikken naar het volgende project, zodat niemand doodloopt.</td><td>Ja</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Het halve project</span>
+      <h2>Fotografie</h2>
+      <p class="lede">Dit is waar deze site staat of valt. Acht regels die het verschil maken tussen een amateursite en iets waar hij trots op is — allemaal uitvoerbaar met een telefoon en een statief.</p>
+    </div>
+    <div class="checks">
+      <div class="check"><div class="t"><em>01</em>Altijd tegenlicht</div><p>Fotografeer het raam van binnenuit met daglicht erachter. Bewolkte dag is beter dan felle zon: gelijkmatig licht, geen harde slagschaduwen van de roeden.</p></div>
+      <div class="check"><div class="t"><em>02</em>Recht van voren</div><p>Camera op statief, midden op het raam, loodlijn recht. Scheve panelen zien er altijd goedkoop uit. Achteraf rechttrekken kan, maar kost scherpte.</p></div>
+      <div class="check"><div class="t"><em>03</em>Geen flits</div><p>Flits weerkaatst op het glasoppervlak en doodt de kleur. Liever een lange sluitertijd vanaf statief.</p></div>
+      <div class="check"><div class="t"><em>04</em>Belicht op het glas</div><p>De automaat belicht op de donkere kamer en brandt het glas uit. Tik op het glas om de belichting daar vast te zetten, en zet de belichting nog een stop lager.</p></div>
+      <div class="check"><div class="t"><em>05</em>Ruim de omgeving op</div><p>Vitrage, radiatoren, kozijnvuil, snoeren. Vijf minuten opruimen scheelt een uur bewerken.</p></div>
+      <div class="check"><div class="t"><em>06</em>Detail is bewijs</div><p>Van elk raam minstens twee close-ups: een soldeerpunt, een geschilderd gezicht, een gekropen randje. Dat is waar het vakmanschap zichtbaar wordt.</p></div>
+      <div class="check"><div class="t"><em>07</em>Eén beeld met context</div><p>Eén foto waarin je de kamer of de gevel ziet, zodat de schaal duidelijk wordt. Een raam zonder maatgevoel is een plaatje.</p></div>
+      <div class="check"><div class="t"><em>08</em>Consistentie boven perfectie</div><p>Alle projecten op dezelfde manier gefotografeerd is belangrijker dan één perfecte foto tussen twintig wisselende. Kies één werkwijze en houd die vol.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Techniek</span>
+      <h2>Hoe we het bouwen</h2>
+      <p class="lede">Uitgangspunt: snel, geen maandelijkse kosten die de moeite niet waard zijn, en zo gebouwd dat er over vijf jaar nog iemand aan kan werken.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Onderdeel</th><th>Keuze</th><th>Waarom</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Framework</td><td>Astro <span class="tag">aanbevolen</span></td><td class="d">Levert kale, snelle HTML op, projecten zijn losse tekstbestanden, en de ingebouwde beeldverwerking maakt automatisch AVIF/WebP in meerdere formaten. Precies gemaakt voor dit soort sites.</td></tr>
+          <tr><td>Inhoud</td><td>Markdown per project</td><td class="d">Eén bestand per raam, met de specificaties bovenin. Leesbaar, versiebeheer via Git, geen database die stuk kan.</td></tr>
+          <tr><td>Zelf beheren</td><td>Later een lichte CMS</td><td class="d">Als hij zelf projecten wil toevoegen zonder bestanden aan te raken: een eenvoudige CMS-laag bovenop dezelfde Markdown. Pas bouwen als hij dat echt wil — vaak is "stuur mij de foto's" prettiger voor iedereen.</td></tr>
+          <tr><td>Hosting</td><td>Netlify of Cloudflare Pages</td><td class="d">Gratis voor deze omvang, https inbegrepen, automatisch opnieuw publiceren bij elke wijziging.</td></tr>
+          <tr><td>Contact</td><td>Mailto + eenvoudig formulier</td><td class="d">Naam, bericht, optioneel een foto van het raamkozijn. Geen account, geen cookies.</td></tr>
+          <tr><td>Vindbaarheid</td><td>Nederlands, regio in de tekst</td><td class="d">"Glas in lood [regio]" en "glas in lood restauratie" zijn de zoekopdrachten die tellen. Die woorden moeten letterlijk op de pagina's staan, niet alleen in de code.</td></tr>
+          <tr><td>Toegankelijkheid</td><td>Alt-teksten, toetsenbord, contrast</td><td class="d">Kost weinig extra en elke foto verdient toch al een beschrijving.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Aanpak</span>
+      <h2>Bouwvolgorde</h2>
+      <p class="lede">In deze volgorde, omdat elke fase op zichzelf al bruikbaar is. Na fase 1 staat er een site die je kunt delen.</p>
+    </div>
+    <ol class="phases">
+      <li>
+        <span class="n">FASE 1</span>
+        <div>
+          <h3>Skelet met echte projecten</h3>
+          <p>Home, Werk, projectpagina en contact — in de gekozen richting, met vijf tot acht echte projecten erin. Geen placeholders: met echte foto's zie je meteen of het ontwerp werkt. Online zetten aan het eind van deze fase.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">FASE 2</span>
+        <div>
+          <h3>Atelier en verhaal</h3>
+          <p>De atelierpagina, procesfoto's, en per project het verhaal erbij. Dit is de fase waarin hij zelf het meeste moet aanleveren — daarom staat het niet in fase 1.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">FASE 3</span>
+        <div>
+          <h3>Archief vullen en vindbaar maken</h3>
+          <p>Alle overige projecten toevoegen, filters aanzetten, technieken uitleggen, eigen domein koppelen en zorgen dat Google hem vindt op zijn regio.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">FASE 4</span>
+        <div>
+          <h3>Zelf onderhouden</h3>
+          <p>Alleen als hij dat wil: een eenvoudige beheeromgeving waarmee hij zonder hulp een nieuw project toevoegt. Anders houden we het bij losse bestanden en doe jij de updates.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Openstaand</span>
+      <h2>Wat ik van je nodig heb</h2>
+      <p class="lede">Met de antwoorden hierop kan ik fase 1 bouwen. De eerste vier zijn de belangrijkste.</p>
+    </div>
+    <ul class="qs">
+      <li><span class="q">01</span><div><p>Welke richting spreekt hem aan — A, B of C?</p><span class="why">Bepaalt palet, letters en indeling. Twijfel je, dan bouw ik van A een echte proefpagina met zijn eigen foto's erin.</span></div></li>
+      <li><span class="q">02</span><div><p>Hoe heet hij, en werkt hij onder een atelier- of bedrijfsnaam?</p><span class="why">Nodig voor de titel, het logo-idee en de domeinnaam.</span></div></li>
+      <li><span class="q">03</span><div><p>In welke regio werkt hij?</p><span class="why">Bepalend voor gevonden worden. "Glas in lood Zoetermeer" wint het van "glas in lood".</span></div></li>
+      <li><span class="q">04</span><div><p>Hoeveel projecten zijn er, en hoeveel daarvan zijn goed gefotografeerd?</p><span class="why">Vijf goede foto's zijn genoeg om te beginnen. Zijn er nauwelijks bruikbare foto's, dan is fotograferen stap één.</span></div></li>
+      <li><span class="q">05</span><div><p>Neemt hij opdrachten aan, verkoopt hij vrij werk, doet hij restauratie — of alles?</p><span class="why">Bepaalt of er een "Te koop"-pagina komt en hoe de contactpagina eruitziet.</span></div></li>
+      <li><span class="q">06</span><div><p>Wil hij later zelf projecten kunnen toevoegen?</p><span class="why">Zo ja, dan bouwen we daar vanaf het begin naartoe in plaats van het er later in te wringen.</span></div></li>
+      <li><span class="q">07</span><div><p>Is er al een domeinnaam, of moeten we er een uitzoeken?</p><span class="why">Handig om vroeg te regelen; goede namen zijn snel weg.</span></div></li>
+      <li><span class="q">08</span><div><p>Alleen Nederlands, of ook Engels?</p><span class="why">Tweetalig kan, maar verdubbelt het schrijfwerk. Meestal niet nodig.</span></div></li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+
+  <footer>
+    <p>Concept v1 · opgesteld als startpunt, niet als eindontwerp. Alles hierin mag om — het is bedoeld om iets te hebben om tegenaan te praten.</p>
+  </footer>
+
+</div>
