@@ -191,6 +191,9 @@
   }
   .rec h3{font-size:1.22rem}
   .rec p{color:var(--ink-2);max-width:62ch}
+  .rec ul.regels{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:12px;max-width:62ch}
+  .rec ul.regels li{color:var(--ink-2);font-size:.97rem;line-height:1.6}
+  .rec ul.regels strong{color:var(--ink);font-weight:600}
 
   /* ── tabellen / lijsten ── */
   .tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
@@ -219,11 +222,14 @@
   ol.phases li{background:var(--surface);padding:20px 22px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start}
   ol.phases .n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;letter-spacing:.1em;color:var(--ink-3);padding-top:3px}
   ol.phases h3{margin-bottom:5px}
+  .klaar{display:inline-block;vertical-align:middle;margin-left:9px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:2px 6px;font-weight:500}
   ol.phases p{color:var(--ink-2);font-size:.94rem;max-width:60ch}
 
   ul.qs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
   ul.qs li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline}
   ul.qs li:last-child{border-bottom:0}
+  ul.qs li.af p{text-decoration:line-through;text-decoration-color:var(--ink-3);color:var(--ink-3)}
+  ul.qs li.af .q{color:var(--ink-3)}
   ul.qs .q{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.68rem;color:var(--accent);letter-spacing:.1em}
   ul.qs p{font-size:.97rem}
   ul.qs .why{color:var(--ink-3);font-size:.87rem;display:block;margin-top:3px}
@@ -243,9 +249,9 @@
       <p class="deck">Drie visuele richtingen, een sitemap en een bouwplan. Kies een richting, dan bouw ik hem.</p>
       <div class="meta">
         <span>3 richtingen</span>
-        <span>1 aanbeveling</span>
-        <span>4 bouwfases</span>
-        <span>Concept v1</span>
+        <span>Gekozen: A — Tegenlicht</span>
+        <span>Fase 1 gebouwd</span>
+        <span>Concept v2</span>
       </div>
     </div>
     <div class="panel-wrap">
@@ -535,14 +541,22 @@
 
   <section>
     <div class="sec-head">
-      <span class="eyebrow">Aanbeveling</span>
-      <h2>Wat ik zou doen</h2>
+      <span class="eyebrow">Besluit</span>
+      <h2>Wat er gekozen is</h2>
     </div>
     <div class="rec">
-      <h3>Richting A als basis, met het atelier-hoofdstuk uit B en de specificaties uit C.</h3>
-      <p><strong>A</strong> wint omdat het het materiaal het beste dient: op een donkere achtergrond doet gekleurd glas precies wat het in een raam ook doet. Het is bovendien de richting die het snelst indruk maakt op iemand die voor het eerst op de site komt.</p>
-      <p>Maar A alleen verkoopt geen opdrachten. Daarom komt er één pagina bij in de geest van <strong>B</strong> — "In het atelier" — met werktekeningen, handen en gereedschap, zodat een bezoeker begrijpt wat hij koopt. En elke projectpagina krijgt het nuchtere specificatieblok uit <strong>C</strong>: maat, techniek, glassoort, jaar, locatie. Dat blok is wat een architect of monumentbeheerder daadwerkelijk zoekt.</p>
-      <p class="small muted">Vindt je vader donker te somber — dat gebeurt vaker dan je denkt — dan is B de veilige tweede keuze en blijft de rest van dit plan gewoon staan.</p>
+      <h3>Gekozen: richting A — Tegenlicht. Fase 1 staat.</h3>
+      <p><strong>A</strong> won omdat het het materiaal het beste dient: op een donkere achtergrond doet gekleurd glas precies wat het in een raam ook doet. Home, werkoverzicht, projectpagina en contact zijn gebouwd, met zes projecten erin. Het nuchtere specificatieblok uit <strong>C</strong> — maat, techniek, glassoort, jaar — staat al op elke projectpagina; de atelierpagina in de geest van <strong>B</strong> volgt in fase 2.</p>
+      <p>Twee ontwerpregels kwamen pas tijdens het bouwen boven, en die raken de hele site:</p>
+      <ul class="regels">
+        <li>
+          <strong>Geen tekst over glas.</strong> Een paneel in tegenlicht is hélder. Om witte tekst er leesbaar overheen te krijgen moet je het beeld zo ver dimmen dat de kleur verdwijnt — precies wat je niet wilt. De tekst staat daarom náást het beeld, in het donker. Dat is trouwens ook letterlijk wat de richting beschrijft: donkere ruimte, verlicht raam.
+        </li>
+        <li>
+          <strong>Nooit bijsnijden.</strong> Alle beelden staan op <span class="mono">contain</span> in plaats van <span class="mono">cover</span>. Een hoog kerkraam hoort als hoog kerkraam te zien te zijn, niet als liggende strook. De donkere randen die overblijven vallen weg tegen de achtergrond, dus het kost niets.
+        </li>
+      </ul>
+      <p class="small muted">De inhoud is nog voorbeeldinhoud. De site toont bovenaan zelf een balk met wat er nog ingevuld moet worden; die verdwijnt zodra de echte gegevens en projecten erin staan.</p>
     </div>
   </section>
 
@@ -656,8 +670,8 @@
       <li>
         <span class="n">FASE 1</span>
         <div>
-          <h3>Skelet met echte projecten</h3>
-          <p>Home, Werk, projectpagina en contact — in de gekozen richting, met vijf tot acht echte projecten erin. Geen placeholders: met echte foto's zie je meteen of het ontwerp werkt. Online zetten aan het eind van deze fase.</p>
+          <h3>Skelet met echte projecten <span class="klaar">gebouwd</span></h3>
+          <p>Home, Werk, projectpagina en contact staan er, in richting A, met zes projecten. Wat nog mist zijn de echte gegevens en de echte foto's — de site zegt zelf welke.</p>
         </div>
       </li>
       <li>
@@ -693,7 +707,7 @@
       <p class="lede">Met de antwoorden hierop kan ik fase 1 bouwen. De eerste vier zijn de belangrijkste.</p>
     </div>
     <ul class="qs">
-      <li><span class="q">01</span><div><p>Welke richting spreekt hem aan — A, B of C?</p><span class="why">Bepaalt palet, letters en indeling. Twijfel je, dan bouw ik van A een echte proefpagina met zijn eigen foto's erin.</span></div></li>
+      <li class="af"><span class="q">01</span><div><p>Welke richting spreekt hem aan — A, B of C?</p><span class="why">Beantwoord: A. Gebouwd.</span></div></li>
       <li><span class="q">02</span><div><p>Hoe heet hij, en werkt hij onder een atelier- of bedrijfsnaam?</p><span class="why">Nodig voor de titel, het logo-idee en de domeinnaam.</span></div></li>
       <li><span class="q">03</span><div><p>In welke regio werkt hij?</p><span class="why">Bepalend voor gevonden worden. "Glas in lood Zoetermeer" wint het van "glas in lood".</span></div></li>
       <li><span class="q">04</span><div><p>Hoeveel projecten zijn er, en hoeveel daarvan zijn goed gefotografeerd?</p><span class="why">Vijf goede foto's zijn genoeg om te beginnen. Zijn er nauwelijks bruikbare foto's, dan is fotograferen stap één.</span></div></li>
@@ -707,7 +721,7 @@
   <hr class="rule">
 
   <footer>
-    <p>Concept v1 · opgesteld als startpunt, niet als eindontwerp. Alles hierin mag om — het is bedoeld om iets te hebben om tegenaan te praten.</p>
+    <p>Concept v2 · opgesteld als startpunt, niet als eindontwerp. Alles hierin mag om — het is bedoeld om iets te hebben om tegenaan te praten.</p>
   </footer>
 
 </div>
