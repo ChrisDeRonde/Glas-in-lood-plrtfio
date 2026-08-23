@@ -1,0 +1,56 @@
+---
+import { getCollection } from "astro:content";
+import { site } from "../data/site";
+
+// Deze balk verdwijnt vanzelf zodra site.ingevuld op true staat en er geen
+// projecten met `voorbeeld: true` meer in de map staan.
+const projecten = await getCollection("projecten");
+const aantalVoorbeelden = projecten.filter((p) => p.data.voorbeeld).length;
+const tonen = !site.ingevuld || aantalVoorbeelden > 0;
+
+const punten = [
+  !site.ingevuld && "gegevens in src/data/site.ts",
+  aantalVoorbeelden > 0 &&
+    `${aantalVoorbeelden} voorbeeldproject${aantalVoorbeelden === 1 ? "" : "en"} in src/content/projecten/`,
+].filter(Boolean);
+---
+
+{
+  tonen && (
+    <div class="melding">
+      <div class="omhulsel binnen">
+        <span class="merkje">Voorbeeld</span>
+        <p>
+          Voorbeeldinhoud. Nog invullen: {punten.join(" · ")}.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .melding {
+    background: var(--nacht-3);
+    border-bottom: 1px solid var(--lijn);
+  }
+
+  .binnen {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-block: 11px;
+    font-size: 0.84rem;
+    color: var(--licht-2);
+  }
+
+  .merkje {
+    flex: none;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--nacht);
+    background: var(--amber);
+    padding: 3px 8px;
+  }
+</style>

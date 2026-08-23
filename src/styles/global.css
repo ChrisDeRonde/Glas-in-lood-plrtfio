@@ -1,0 +1,196 @@
+/*
+  Richting A — "Tegenlicht".
+  De site is de donkere ruimte, de foto's zijn de ramen. Alles hier is stil
+  gehouden zodat het glas de enige kleur op het scherm is. Het ontwerp is
+  bewust alleen donker: een lichte variant zou het uitgangspunt onderuit halen.
+*/
+
+:root {
+  --nacht: #0b0d11;
+  --nacht-2: #12161c;
+  --nacht-3: #191f27;
+  --lijn: #242b34;
+  --lijn-fel: #39424d;
+  --licht: #edeae3;
+  --licht-2: #98a0a8;
+  --licht-3: #6e767e;
+  --amber: #c9a24a;
+  --kobalt: #3c6fb8;
+
+  --marge: clamp(20px, 5vw, 56px);
+  --breed: 1240px;
+  --smal: 68ch;
+
+  --titel: var(--letter-titel), Georgia, serif;
+  --tekst: var(--letter-tekst), "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--nacht);
+  color: var(--licht);
+  font-family: var(--tekst);
+  font-size: 16.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--titel);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+}
+h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+}
+h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--lijn-fel);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+}
+
+a:hover {
+  text-decoration-color: var(--amber);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* ── bouwstenen ─────────────────────────────────────────────── */
+
+.omhulsel {
+  max-width: var(--breed);
+  margin-inline: auto;
+  padding-inline: var(--marge);
+}
+
+.lopend {
+  max-width: var(--smal);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15em;
+  color: var(--licht-2);
+  font-size: 1.02rem;
+}
+
+.lopend strong {
+  color: var(--licht);
+  font-weight: 500;
+}
+
+/* Kleine kapitalen voor labels — het enige plekje waar hoofdletters mogen. */
+.label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--licht-3);
+}
+
+.label-amber {
+  color: var(--amber);
+}
+
+/* Loodlijn: de scheiding tussen secties, met een dikkere aanzet links. */
+.loodlijn {
+  border: 0;
+  height: 2px;
+  margin: 0;
+  background:
+    linear-gradient(to right, var(--lijn-fel) 0 72px, transparent 72px) top left / 100% 2px no-repeat,
+    linear-gradient(to right, var(--lijn) 0 100%) top left / 100% 1px no-repeat;
+}
+
+.sectie {
+  padding-block: clamp(56px, 9vw, 108px);
+}
+
+.sectiekop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: clamp(30px, 4vw, 48px);
+}
+
+.knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border: 1px solid var(--lijn-fel);
+  color: var(--licht);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: transparent;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.knop:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.knop-vol {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--nacht);
+}
+
+.knop-vol:hover {
+  background: transparent;
+  color: var(--amber);
+}

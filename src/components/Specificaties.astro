@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  data: CollectionEntry<"projecten">["data"];
+}
+
+const { data } = Astro.props;
+
+const maat = `${data.breedte} × ${data.hoogte} mm`;
+const regels: Array<[string, string]> = [
+  ["Maat", maat],
+  ["Techniek", data.techniek],
+  ["Glas", data.glassoorten.join(", ")],
+  ["Jaar", String(data.jaar)],
+  ["Plaats", data.plaats],
+];
+if (data.opdrachtgever) regels.push(["Opdrachtgever", data.opdrachtgever]);
+---
+
+<dl>
+  {
+    regels.map(([kop, waarde]) => (
+      <div class="regel">
+        <dt class="label">{kop}</dt>
+        <dd>{waarde}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--lijn);
+  }
+
+  .regel {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 13px;
+    border-bottom: 1px solid var(--lijn);
+  }
+
+  dt {
+    padding-top: 3px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.98rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 460px) {
+    .regel {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>

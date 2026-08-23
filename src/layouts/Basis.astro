@@ -1,0 +1,60 @@
+---
+import { Font } from "astro:assets";
+import { site } from "../data/site";
+import Kop from "../components/Kop.astro";
+import Voet from "../components/Voet.astro";
+import VoorbeeldMelding from "../components/VoorbeeldMelding.astro";
+import "../styles/global.css";
+
+interface Props {
+  titel: string;
+  omschrijving: string;
+}
+
+const { titel, omschrijving } = Astro.props;
+const paginatitel = `${titel} — ${site.naam}`;
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{paginatitel}</title>
+    <meta name="description" content={omschrijving} />
+    <meta property="og:title" content={paginatitel} />
+    <meta property="og:description" content={omschrijving} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--letter-titel" preload />
+    <Font cssVariable="--letter-tekst" preload />
+  </head>
+  <body>
+    <a class="overslaan" href="#inhoud">Naar de inhoud</a>
+    <VoorbeeldMelding />
+    <Kop />
+    <main id="inhoud">
+      <slot />
+    </main>
+    <Voet />
+
+    <style>
+      .overslaan {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 50;
+        padding: 12px 20px;
+        background: var(--amber);
+        color: var(--nacht);
+        font-size: 0.85rem;
+        text-decoration: none;
+      }
+      .overslaan:focus {
+        left: 0;
+      }
+    </style>
+  </body>
+</html>

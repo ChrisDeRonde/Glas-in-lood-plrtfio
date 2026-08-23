@@ -1,8 +1,10 @@
 # Concept — portfoliosite glas in lood
 
-Werkdocument, versie 1. De visuele uitwerking staat in `concept-pitch.html`
-(gepubliceerd als artifact); dit bestand houdt de beslissingen en de open
-punten bij.
+Werkdocument. De drie richtingen staan uitgewerkt in `concept-pitch.html`;
+dit bestand houdt de beslissingen en de open punten bij.
+
+> **Gekozen: richting A — Tegenlicht.** Fase 1 is gebouwd en staat in deze
+> repo. Zie de [README](../README.md) voor hoe je projecten toevoegt.
 
 ## Uitgangspunt
 
@@ -24,9 +26,19 @@ Grootste risico is niet het ontwerp maar de foto's. Zie het fotografiehoofdstuk.
 | B | **Atelier** | Licht en documentair; werktekening, handen, gereedschap | `#F4F2ED` `#E2DED4` `#2A2722` `#7C6A52` `#2E6E63` | Newsreader 400 / Karla 400 |
 | C | **Loodlijn** | De site zelf als raster van loodlijnen; elk project een veld | `#FFFFFF` `#EBEDEC` `#101214` `#5B6467` `#1B4F9B` | Archivo 700 / IBM Plex Mono 400 |
 
-**Aanbeveling:** A als basis, plus de atelierpagina uit B en het
-specificatieblok uit C op elke projectpagina. Vindt hij donker te somber, dan
-is B de tweede keuze en blijft de rest van het plan staan.
+**Gekozen: A.** Het specificatieblok uit C zit al op elke projectpagina. De
+atelierpagina uit B staat gepland voor fase 2.
+
+Twee ontwerpregels die tijdens het bouwen zijn ontstaan en die de hele site
+raken:
+
+- **Geen tekst over glas.** Een paneel in tegenlicht is helder; om tekst er
+  leesbaar overheen te krijgen moet je het beeld zo ver dimmen dat de kleur
+  verdwijnt. De tekst staat daarom náást het beeld, in het donker — wat ook
+  precies is wat de richting beschrijft: donkere ruimte, verlicht raam.
+- **Nooit bijsnijden.** Alle beelden staan op `object-fit: contain`. Een hoog
+  kerkraam moet als hoog kerkraam te zien zijn, niet als liggende strook. De
+  donkere randen die overblijven vallen weg tegen de achtergrond.
 
 Bewust vermeden: gotische letters, perkament, duifjes. Het lood levert de
 structuur, het glas de kleur, de site blijft stil.
@@ -66,8 +78,9 @@ structuur, het glas de kleur, de site blijft stil.
 
 ## Techniek
 
-- **Astro** — kale snelle HTML, projecten als losse bestanden, ingebouwde
-  beeldverwerking naar AVIF/WebP in meerdere formaten.
+- **Astro 7** — kale snelle HTML, projecten als losse bestanden, ingebouwde
+  beeldverwerking naar WebP in meerdere formaten. De hele gebouwde site is
+  ongeveer 1 MB inclusief alle beelden.
 - **Markdown per project**, specificaties in de frontmatter. Geen database.
 - **Hosting** Netlify of Cloudflare Pages; gratis op deze omvang, https inbegrepen.
 - **Contact** mailto plus een klein formulier (naam, bericht, optioneel foto van
@@ -77,11 +90,15 @@ structuur, het glas de kleur, de site blijft stil.
 - **Vindbaarheid** Nederlands, regio letterlijk in de tekst
   ("glas in lood [regio]", "glas in lood restauratie").
 - **Toegankelijkheid** alt-teksten, toetsenbordbediening, contrast.
+- **Letters** Cormorant Garamond en Archivo staan in de repo (`src/letters/`)
+  in plaats van dat ze bij Google worden opgehaald: geen extern verzoek per
+  bezoek, geen AVG-vraagstuk, en de build werkt zonder netwerk.
 
 ## Bouwvolgorde
 
-1. **Skelet met echte projecten** — home, werk, projectpagina, contact; 5–8
-   echte projecten, geen placeholders. Aan het eind online.
+1. ~~**Skelet**~~ — home, werk, projectpagina en contact staan er, met zes
+   projecten. Nog wel met voorbeeldinhoud: de site toont zelf een balk met wat
+   er nog ingevuld moet worden, en die verdwijnt vanzelf.
 2. **Atelier en verhaal** — atelierpagina, procesfoto's, verhaal per project.
    Hier moet hij zelf het meeste aanleveren.
 3. **Archief en vindbaarheid** — overige projecten, filters, technieken, eigen

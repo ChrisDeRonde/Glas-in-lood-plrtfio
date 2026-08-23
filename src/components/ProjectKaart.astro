@@ -1,0 +1,87 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  project: CollectionEntry<"projecten">;
+  laden?: "eager" | "lazy";
+}
+
+const { project, laden = "lazy" } = Astro.props;
+const { titel, plaats, jaar, beeld, beeldAlt, techniek } = project.data;
+---
+
+<a class="kaart" href={`/werk/${project.id}/`}>
+  <div class="lijst">
+    <Image
+      src={beeld}
+      alt={beeldAlt}
+      widths={[420, 700, 1000]}
+      sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw"
+      loading={laden}
+    />
+  </div>
+  <div class="onder">
+    <h3>{titel}</h3>
+    <p class="regel">
+      <span>{plaats}</span>
+      <span class="scheiding">·</span>
+      <span>{jaar}</span>
+      <span class="scheiding">·</span>
+      <span>{techniek}</span>
+    </p>
+  </div>
+</a>
+
+<style>
+  .kaart {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-decoration: none;
+  }
+
+  /* Het beeld staat standaard iets gedempt en klaart op bij aanwijzen —
+     alsof het licht erachter aangaat. */
+  .lijst {
+    overflow: hidden;
+    border: 1px solid var(--lijn);
+    background: var(--nacht);
+  }
+
+  /* `contain` in plaats van `cover`: een hoog kerkraam mag geen liggende
+     strook worden. Het paneel blijft heel, de rest van het kader blijft
+     donker — wat bij dit onderwerp toch al de achtergrond is. */
+  .lijst :global(img) {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    filter: brightness(0.82) saturate(0.9);
+    transition: filter 0.45s ease, transform 0.6s ease;
+  }
+
+  .kaart:hover .lijst :global(img),
+  .kaart:focus-visible .lijst :global(img) {
+    filter: brightness(1.06) saturate(1.05);
+    transform: scale(1.02);
+  }
+
+  .kaart:hover .lijst {
+    border-color: var(--lijn-fel);
+  }
+
+  h3 {
+    font-size: 1.32rem;
+  }
+
+  .regel {
+    margin-top: 6px;
+    color: var(--licht-3);
+    font-size: 0.86rem;
+  }
+
+  .scheiding {
+    padding-inline: 6px;
+    color: var(--lijn-fel);
+  }
+</style>

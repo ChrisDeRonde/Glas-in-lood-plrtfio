@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import Basis from "../../layouts/Basis.astro";
+import ProjectKaart from "../../components/ProjectKaart.astro";
+
+const projecten = (await getCollection("projecten")).sort(
+  (a, b) => a.data.volgorde - b.data.volgorde,
+);
+---
+
+<Basis
+  titel="Werk"
+  omschrijving="Overzicht van glas-in-loodprojecten: nieuw werk, brandschilderen en restauratie."
+>
+  <section class="sectie omhulsel">
+    <div class="sectiekop">
+      <p class="label">{projecten.length} projecten</p>
+      <h1>Werk</h1>
+      <p class="lopend">
+        Nieuw werk en restauraties, van kleine deurpanelen tot hele kerkramen.
+        Klik door voor de maten, het glas en het verhaal erachter.
+      </p>
+    </div>
+
+    <div class="raster">
+      {
+        projecten.map((project, i) => (
+          <ProjectKaart project={project} laden={i < 3 ? "eager" : "lazy"} />
+        ))
+      }
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: clamp(24px, 3.5vw, 44px);
+  }
+
+  .sectiekop .lopend {
+    margin-top: 4px;
+  }
+</style>

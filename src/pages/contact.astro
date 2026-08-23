@@ -1,0 +1,154 @@
+---
+import Basis from "../layouts/Basis.astro";
+import { site } from "../data/site";
+
+const stappen = [
+  ["Kennismaken", "Je stuurt een foto van het kozijn en vertelt wat je in gedachten hebt. Een maat erbij is handig, ook als hij grof is."],
+  ["Ontwerp", "Een schets op schaal, met glasmonsters die je tegen het licht kunt houden. Kleur op papier zegt niets — kleur in glas wel."],
+  ["Maken", "Na akkoord gaat het ontwerp op ware grootte op de werkbank. Reken op vier tot acht weken, afhankelijk van de maat."],
+  ["Plaatsen", "Het paneel wordt gezet, of je krijgt het kant-en-klaar aangeleverd om door je eigen aannemer te laten plaatsen."],
+];
+---
+
+<Basis
+  titel="Contact"
+  omschrijving={`Glas in lood laten maken of laten restaureren in ${site.regio}. Neem contact op voor een vrijblijvend gesprek.`}
+>
+  <section class="sectie omhulsel">
+    <div class="sectiekop">
+      <p class="label">Contact</p>
+      <h1>Iets laten maken of herstellen</h1>
+      <p class="lopend">
+        Elk raam is anders, dus een prijs noemen kan pas als duidelijk is wat er
+        moet gebeuren. Wat de prijs vooral bepaalt: de maat, het aantal stukken
+        glas, en of er geschilderd moet worden. Een gesprek en een eerste schets
+        kosten niets.
+      </p>
+    </div>
+
+    <div class="tweeluik">
+      <div class="blok">
+        <p class="label">Bereikbaar</p>
+        <p class="groot"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="groot"><a href={`tel:${site.telefoon.replace(/\s/g, "")}`}>{site.telefoon}</a></p>
+        <p class="klein">
+          Stuur bij een aanvraag meteen een foto van het kozijn mee, met de maat
+          erbij. Dan kan het antwoord ook meteen ergens over gaan.
+        </p>
+        <p class="wat">
+          <a class="knop knop-vol" href={`mailto:${site.email}`}>Stuur een bericht</a>
+        </p>
+      </div>
+
+      <div class="blok">
+        <p class="label">Werkzaamheden</p>
+        <ul>
+          {site.werkzaamheden.map((werk) => <li>{werk}</li>)}
+        </ul>
+        <p class="klein">Werkgebied: {site.regio} en omstreken.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel">
+    <div class="sectiekop">
+      <p class="label">Traject</p>
+      <h2>Hoe het gaat</h2>
+    </div>
+    <ol class="stappen">
+      {
+        stappen.map(([naam, uitleg], i) => (
+          <li>
+            <span class="nummer label">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{naam}</h3>
+              <p>{uitleg}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Basis>
+
+<style>
+  .tweeluik {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .blok {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .blok .label {
+    margin-bottom: 6px;
+  }
+
+  .groot {
+    font-family: var(--titel);
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    line-height: 1.15;
+  }
+
+  .klein {
+    color: var(--licht-2);
+    font-size: 0.95rem;
+    max-width: 44ch;
+    margin-top: 6px;
+  }
+
+  .wat {
+    margin-top: 12px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.1em;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--licht-2);
+  }
+
+  li::marker {
+    color: var(--lijn-fel);
+  }
+
+  /* Het traject ís een volgorde, dus hier zijn nummers op hun plek. */
+  .stappen {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 1px;
+    background: var(--lijn);
+    border: 1px solid var(--lijn);
+  }
+
+  .stappen li {
+    background: var(--nacht);
+    padding: 24px 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .stappen h3 {
+    font-size: 1.25rem;
+    margin-bottom: 7px;
+  }
+
+  .stappen p {
+    color: var(--licht-2);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+</style>

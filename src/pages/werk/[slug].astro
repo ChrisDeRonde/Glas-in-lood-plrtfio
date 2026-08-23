@@ -1,0 +1,230 @@
+---
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Basis from "../../layouts/Basis.astro";
+import Specificaties from "../../components/Specificaties.astro";
+
+export async function getStaticPaths() {
+  const projecten = (await getCollection("projecten")).sort(
+    (a, b) => a.data.volgorde - b.data.volgorde,
+  );
+
+  return projecten.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      vorige: projecten[i - 1] ?? projecten[projecten.length - 1],
+      volgende: projecten[i + 1] ?? projecten[0],
+    },
+  }));
+}
+
+const { project, vorige, volgende } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const alleen = vorige.id === project.id;
+---
+
+<Basis
+  titel={`${d.titel}, ${d.plaats}`}
+  omschrijving={`${d.techniek}, ${d.breedte} × ${d.hoogte} mm, ${d.jaar}. ${d.plaats}.`}
+>
+  <article>
+    <div class="hoofdbeeld">
+      <Image
+        src={d.beeld}
+        alt={d.beeldAlt}
+        widths={[800, 1400, 1800]}
+        sizes="(max-width: 1240px) 100vw, 1240px"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+
+    <div class="omhulsel">
+      <header class="kop">
+        <p class="label label-amber">{d.techniek} · {d.jaar}</p>
+        <h1>{d.titel}</h1>
+        <p class="plaats">{d.plaats}</p>
+      </header>
+
+      <div class="tweeluik">
+        <div class="verhaal lopend">
+          <Content />
+        </div>
+        <aside class="specs">
+          <p class="label">Specificaties</p>
+          <Specificaties data={d} />
+        </aside>
+      </div>
+
+      {
+        d.details.length > 0 && (
+          <section class="details">
+            <p class="label">Detail</p>
+            <div class="detailraster">
+              {d.details.map((detail) => (
+                <figure>
+                  <Image
+                    src={detail.beeld}
+                    alt={detail.alt}
+                    widths={[600, 1000, 1400]}
+                    sizes="(max-width: 780px) 100vw, 50vw"
+                    loading="lazy"
+                  />
+                  <figcaption>{detail.bijschrift}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+
+    <hr class="loodlijn" />
+
+    {
+      !alleen && (
+        <nav class="omhulsel doorloop" aria-label="Andere projecten">
+          <a href={`/werk/${vorige.id}/`}>
+            <span class="label">Vorige</span>
+            <span class="wat">{vorige.data.titel}</span>
+          </a>
+          <a href={`/werk/${volgende.id}/`} class="rechts">
+            <span class="label">Volgende</span>
+            <span class="wat">{volgende.data.titel}</span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Basis>
+
+<style>
+  .hoofdbeeld {
+    max-width: var(--breed);
+    margin-inline: auto;
+    padding-inline: var(--marge);
+    padding-top: clamp(24px, 4vw, 44px);
+  }
+
+  .hoofdbeeld :global(img) {
+    width: 100%;
+    border: 1px solid var(--lijn);
+  }
+
+  .kop {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: clamp(34px, 5vw, 60px);
+  }
+
+  .kop h1 {
+    max-width: 20ch;
+  }
+
+  .plaats {
+    color: var(--licht-2);
+    font-size: 1.05rem;
+  }
+
+  .tweeluik {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(30px, 6vw, 80px);
+    align-items: start;
+    padding-bottom: clamp(48px, 7vw, 88px);
+  }
+
+  @media (max-width: 820px) {
+    .tweeluik {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* De inhoud van het Markdown-bestand komt hier binnen. */
+  .verhaal :global(p) {
+    margin: 0 0 1.15em;
+  }
+
+  .verhaal :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .specs {
+    position: sticky;
+    top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .specs {
+      position: static;
+    }
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+
+  .detailraster {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: clamp(20px, 3vw, 36px);
+  }
+
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    border: 1px solid var(--lijn);
+  }
+
+  figcaption {
+    color: var(--licht-3);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    max-width: 46ch;
+  }
+
+  .doorloop {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: clamp(32px, 5vw, 52px);
+  }
+
+  .doorloop a {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-decoration: none;
+    max-width: 20rem;
+  }
+
+  .doorloop .rechts {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .wat {
+    font-family: var(--titel);
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+
+  .doorloop a:hover .wat {
+    color: var(--amber);
+  }
+</style>

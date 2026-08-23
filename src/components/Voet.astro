@@ -1,0 +1,53 @@
+---
+import { site } from "../data/site";
+const jaar = new Date().getFullYear();
+---
+
+<footer>
+  <hr class="loodlijn" />
+  <div class="omhulsel binnen">
+    <div class="kolom">
+      <p class="label">Contact</p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p><a href={`tel:${site.telefoon.replace(/\s/g, "")}`}>{site.telefoon}</a></p>
+    </div>
+    <div class="kolom">
+      <p class="label">Werkgebied</p>
+      <p>{site.regio} en omstreken</p>
+    </div>
+    <div class="kolom">
+      <p class="label">Pagina's</p>
+      <p><a href="/werk/">Werk</a></p>
+      <p><a href="/contact/">Contact</a></p>
+    </div>
+    <p class="klein">© {jaar} {site.naam}</p>
+  </div>
+</footer>
+
+<style>
+  .binnen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(28px, 6vw, 72px);
+    padding-block: clamp(40px, 6vw, 64px);
+    color: var(--licht-2);
+    font-size: 0.94rem;
+  }
+
+  .kolom {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kolom .label {
+    margin-bottom: 6px;
+  }
+
+  .klein {
+    margin-left: auto;
+    align-self: flex-end;
+    color: var(--licht-3);
+    font-size: 0.82rem;
+  }
+</style>

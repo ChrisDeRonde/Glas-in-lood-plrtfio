@@ -1,0 +1,221 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Basis from "../layouts/Basis.astro";
+import ProjectKaart from "../components/ProjectKaart.astro";
+import { site } from "../data/site";
+
+const alle = (await getCollection("projecten")).sort(
+  (a, b) => a.data.volgorde - b.data.volgorde,
+);
+const opener = alle.find((p) => p.data.uitgelicht) ?? alle[0];
+const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).slice(0, 6);
+---
+
+<Basis
+  titel="Glas in lood"
+  omschrijving={`${site.pitch} Werkgebied ${site.regio} en omstreken.`}
+>
+  {
+    opener && (
+      <section class="opener">
+        <div class="tekst">
+          <p class="label label-amber">Glas in lood · {site.regio}</p>
+          <h1>Licht dat door glas komt, is een ander soort licht.</h1>
+          <p class="pitch">{site.pitch}</p>
+          <div class="knoppen">
+            <a class="knop knop-vol" href="/werk/">Bekijk het werk</a>
+            <a class="knop" href="/contact/">Iets laten maken</a>
+          </div>
+        </div>
+        <div class="beeld">
+          <Image
+            src={opener.data.beeld}
+            alt={opener.data.beeldAlt}
+            widths={[700, 1100, 1600]}
+            sizes="(max-width: 860px) 100vw, 55vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <p class="bijschrift">
+            {opener.data.titel}, {opener.data.plaats} — {opener.data.jaar}
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel">
+    <div class="sectiekop">
+      <p class="label">Uitgelicht</p>
+      <h2>Recent werk</h2>
+    </div>
+    <div class="raster">
+      {uitgelicht.map((project) => <ProjectKaart project={project} />)}
+    </div>
+    <p class="meer">
+      <a class="knop" href="/werk/">Alle projecten</a>
+    </p>
+  </section>
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel">
+    <div class="tweeluik">
+      <div class="sectiekop">
+        <p class="label">Werkwijze</p>
+        <h2>Elk raam begint op papier</h2>
+      </div>
+      <div class="lopend">
+        <p>
+          Een raam begint met een tekening op ware grootte. Daarop wordt elk stuk
+          glas ingetekend, genummerd en met de hand gesneden. Daarna gaat het
+          stuk voor stuk de loodstrip in, wordt elke verbinding gesoldeerd en het
+          geheel gekit — dat laatste maakt het paneel pas waterdicht en stijf.
+        </p>
+        <p>
+          Bij <strong>nieuw werk</strong> begint dat gesprek bij het kozijn: welke kant
+          staat het op, hoeveel licht komt er binnen, wat wil je juist wél en niet
+          zien. Bij <strong>restauratie</strong> begint het bij het bestaande raam: wat
+          kan blijven, wat moet vervangen, en hoe houd je het karakter intact.
+        </p>
+        <p>
+          Werkgebied is {site.regio} en omstreken. Grotere opdrachten daarbuiten
+          zijn bespreekbaar.
+        </p>
+      </div>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  /* De tekst staat in het donker, het paneel is het verlichte raam ernaast.
+     Tekst óver het glas leggen werkt niet: een paneel in tegenlicht is juist
+     helder, en dan moet je het beeld zo ver dimmen dat de kleur verdwijnt. */
+  .opener {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: stretch;
+    min-height: clamp(480px, 72vh, 720px);
+  }
+
+  .tekst {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    /* Links uitlijnen op dezelfde marge als de rest van de site, terwijl het
+       beeld rechts wél tot de rand doorloopt. */
+    padding: clamp(44px, 7vw, 92px) clamp(28px, 4vw, 56px) clamp(44px, 7vw, 92px)
+      max(var(--marge), calc((100vw - var(--breed)) / 2 + var(--marge)));
+  }
+
+  .tekst h1 {
+    max-width: 15ch;
+  }
+
+  .pitch {
+    max-width: 42ch;
+    color: var(--licht-2);
+    font-size: clamp(1rem, 1.7vw, 1.12rem);
+  }
+
+  .knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .beeld {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Nergens op de site wordt een paneel bijgesneden: een hoog kerkraam moet
+     ook als hoog kerkraam te zien zijn. De donkere randen die overblijven
+     vallen weg tegen de achtergrond. */
+  .beeld :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* Zachte overgang naar de tekstkolom, zodat er geen harde naad ontstaat. */
+  .beeld::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: clamp(60px, 12%, 160px);
+    background: linear-gradient(to right, var(--nacht), rgba(11, 13, 17, 0));
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .bijschrift {
+    position: absolute;
+    right: clamp(16px, 2.5vw, 28px);
+    bottom: clamp(14px, 2.5vw, 24px);
+    z-index: 2;
+    max-width: 60%;
+    font-size: 0.78rem;
+    color: var(--licht);
+    background: rgba(11, 13, 17, 0.72);
+    padding: 6px 11px;
+    text-align: right;
+  }
+
+  @media (max-width: 860px) {
+    .opener {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .beeld {
+      order: -1;
+      aspect-ratio: 3 / 2;
+    }
+
+    .beeld::before {
+      inset: auto 0 0 0;
+      width: auto;
+      height: 90px;
+      background: linear-gradient(to top, var(--nacht), rgba(11, 13, 17, 0));
+    }
+
+    .tekst {
+      padding-inline: var(--marge);
+      padding-block: clamp(36px, 8vw, 56px);
+    }
+  }
+
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: clamp(24px, 3.5vw, 44px);
+  }
+
+  .meer {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+
+  .tweeluik {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .tweeluik .sectiekop {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 780px) {
+    .tweeluik {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
