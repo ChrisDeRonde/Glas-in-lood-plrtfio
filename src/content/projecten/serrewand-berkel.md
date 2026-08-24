@@ -8,7 +8,7 @@ breedte: 2400
 hoogte: 1100
 opdrachtgever: "Particulier"
 uitgelicht: true
-volgorde: 0
+volgorde: 1
 beeld: "../../beelden/serrewand-berkel.jpg"
 beeldAlt: "Brede serrewand van vijf glas-in-loodpanelen in zeegroen, lichtblauw en honinggeel"
 details:

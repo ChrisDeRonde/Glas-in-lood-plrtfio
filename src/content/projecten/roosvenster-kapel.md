@@ -8,7 +8,7 @@ breedte: 1200
 hoogte: 1200
 opdrachtgever: "Stichting kapelbehoud"
 uitgelicht: true
-volgorde: 3
+volgorde: 4
 beeld: "../../beelden/roosvenster-kapel.jpg"
 beeldAlt: "Rond roosvenster met concentrische ringen in diep blauw, robijnrood, amber en violet"
 details:

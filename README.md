@@ -63,8 +63,8 @@ frontmatter, dan zegt `npm run build` precies wat en waar.
 
 1. **`src/data/site.ts`** — e-mail, telefoon, plaats. Zet `ingevuld` op `true`
    zodra het klopt.
-2. **`src/content/projecten/`** — de twaalf voorbeeldprojecten vervangen door
-   echte, met `voorbeeld: false`.
+2. **`src/content/projecten/`** — de zes voorbeeldprojecten vervangen door de
+   zes echte, met `voorbeeld: false`.
 3. **`src/beelden/`** — de gegenereerde panelen vervangen door foto's. Daarna
    mag `scripts/voorbeeldbeelden.mjs` weg.
 4. **`astro.config.mjs`** — `site` op het echte domein zetten.

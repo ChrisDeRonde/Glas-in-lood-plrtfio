@@ -261,16 +261,10 @@ async function detail(naam, opties, deel) {
 
 const PANELEN = {
   "woonhuis-rotterdam": { breedte: 1180, hoogte: 640, seed: 21, kolommen: 5, rijen: 3, band: true, kleuren: [GLAS.kobalt, GLAS.amber, GLAS.zeegroen] },
-  "bovenlicht-delft": { breedte: 820, hoogte: 410, seed: 47, kolommen: 5, rijen: 2, band: false, kleuren: [GLAS.amber, GLAS.honing, GLAS.roest] },
   "kerkraam-restauratie": { breedte: 900, hoogte: 2100, seed: 8, kolommen: 3, rijen: 7, band: true, kleuren: [GLAS.diepblauw, GLAS.robijn, GLAS.amber] },
   "deurpaneel-veldbloemen": { breedte: 600, hoogte: 300, seed: 63, kolommen: 4, rijen: 2, band: false, kleuren: [GLAS.zeegroen, GLAS.mosgroen, GLAS.honing] },
-  "trappenhuis-den-haag": { breedte: 700, hoogte: 1600, seed: 15, kolommen: 3, rijen: 6, band: true, kleuren: [GLAS.kobalt, GLAS.lucht, GLAS.violet] },
-  "schuifdeuren-utrecht": { breedte: 1900, hoogte: 800, seed: 92, kolommen: 7, rijen: 3, band: true, kleuren: [GLAS.robijn, GLAS.amber, GLAS.kobalt] },
   "serrewand-berkel": { breedte: 2400, hoogte: 1100, seed: 134, kolommen: 8, rijen: 4, band: true, kleuren: [GLAS.zeegroen, GLAS.lucht, GLAS.honing] },
-  "voordeur-bergschenhoek": { breedte: 900, hoogte: 2000, seed: 77, kolommen: 3, rijen: 6, band: true, kleuren: [GLAS.amber, GLAS.roest, GLAS.diepblauw] },
-  "boerderijraam-zevenhuizen": { breedte: 1100, hoogte: 700, seed: 56, kolommen: 5, rijen: 3, band: false, kleuren: [GLAS.mosgroen, GLAS.honing, GLAS.rook] },
   "roosvenster-kapel": { breedte: 1200, hoogte: 1200, seed: 3, rond: true, kleuren: [GLAS.diepblauw, GLAS.robijn, GLAS.amber, GLAS.violet] },
-  "kastdeurtjes-kralingen": { breedte: 450, hoogte: 900, seed: 108, kolommen: 2, rijen: 5, band: false, kleuren: [GLAS.zeegroen, GLAS.honing] },
   "isolatieglas-pijnacker": { breedte: 1000, hoogte: 1400, seed: 41, kolommen: 4, rijen: 5, band: true, kleuren: [GLAS.lucht, GLAS.kobalt, GLAS.amber] },
 };
 

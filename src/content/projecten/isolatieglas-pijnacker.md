@@ -7,8 +7,8 @@ glassoorten: ["Antiekglas", "Opaalglas"]
 breedte: 1000
 hoogte: 1400
 opdrachtgever: "Particulier"
-uitgelicht: false
-volgorde: 10
+uitgelicht: true
+volgorde: 6
 beeld: "../../beelden/isolatieglas-pijnacker.jpg"
 beeldAlt: "Staand paneel met velden in lichtblauw, kobalt en amber, opgenomen in isolatieglas"
 details:

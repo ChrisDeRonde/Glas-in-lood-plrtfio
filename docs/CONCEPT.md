@@ -46,7 +46,9 @@ structuur, het glas de kleur, de site blijft stil.
 ## Sitemap
 
 - **Home** — één groot raam, 6–9 uitgelichte projecten, één zin over wie hij is · fase 1
-- **Werk** — raster van alle projecten; filters op techniek en type vanaf ~15 projecten · fase 1
+- **Werk** — raster van alle projecten, met een filter op techniek. Dat filter stond
+  aanvankelijk gepland vanaf ~15 projecten, maar werkt met zes en vier technieken al
+  prima: de aantallen staan op de knoppen, dus niemand wordt verrast · fase 1
 - **Werk / project** — de kern van de site, zie sjabloon hieronder · fase 1
 - **Atelier** — wie hij is, hoe een raam ontstaat, procesfoto's · fase 2
 - **Opdracht & contact** — wat hij aanneemt, hoe het traject loopt, waar de prijs van afhangt · fase 1
@@ -96,9 +98,10 @@ structuur, het glas de kleur, de site blijft stil.
 
 ## Bouwvolgorde
 
-1. ~~**Skelet**~~ — home, werk, projectpagina en contact staan er, met twaalf
-   projecten. Nog met verzonnen inhoud; de site zegt dat zelf onderaan, en die
-   melding verdwijnt automatisch zodra de echte inhoud erin staat.
+1. ~~**Skelet**~~ — home, werk, projectpagina en contact staan er, met zes
+   projecten — evenveel als hij er in het echt heeft. Nog met verzonnen inhoud;
+   de site zegt dat zelf onderaan, en die melding verdwijnt automatisch zodra
+   de echte inhoud erin staat.
 2. ~~**Atelier en verhaal**~~ — de atelierpagina staat er: werkwijze in vier
    stappen, uitleg over antiekglas, en per project een verhaal. Wat nog mist
    zijn echte procesfoto's uit het atelier.
@@ -126,8 +129,9 @@ structuur, het glas de kleur, de site blijft stil.
 1. ~~Welke richting — A, B of C?~~ → A, gebouwd.
 2. ~~Naam?~~ → Martin de Ronde, Atelier De Ronde.
 3. **Klopt de regio?** Nu staat er Berkel en Rodenrijs / Zuid-Holland — verzonnen.
-4. **Hoeveel projecten zijn er echt, en hoeveel goed gefotografeerd?** Dit is
-   het enige dat de site nu nog tegenhoudt.
+4. ~~Hoeveel projecten zijn er echt?~~ → zes. De site toont er nu ook zes.
+   **Hoeveel daarvan zijn goed gefotografeerd?** Dat is het enige dat nu nog
+   tussen deze site en de echte site staat.
 5. **Opdrachten, vrij werk, restauratie — of alles?** Bepaalt of er een
    "Te koop"-pagina komt.
 6. Wil hij later zelf projecten kunnen toevoegen, of doe jij dat?

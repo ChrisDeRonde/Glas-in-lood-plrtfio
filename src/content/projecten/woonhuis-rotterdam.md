@@ -8,7 +8,7 @@ breedte: 1180
 hoogte: 640
 opdrachtgever: "Particulier"
 uitgelicht: true
-volgorde: 1
+volgorde: 2
 beeld: "../../beelden/woonhuis-rotterdam.jpg"
 beeldAlt: "Breed glas-in-loodraam met velden in amber, kobaltblauw en zeegroen, van binnenuit gezien tegen daglicht"
 details:
