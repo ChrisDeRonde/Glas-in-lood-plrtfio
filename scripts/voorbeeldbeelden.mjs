@@ -122,6 +122,71 @@ function paneelSvg({ breedte, hoogte, seed, kleuren, kolommen, rijen, band }) {
 </svg>`;
 }
 
+/**
+ * Roosvenster: concentrische ringen met radiale spaken, zoals je ze in kapellen
+ * ziet. Een andere opbouw dan het rechthoekige raster, en daardoor meteen
+ * herkenbaar in het overzicht.
+ */
+function roosSvg({ breedte, hoogte, seed, kleuren }) {
+  const random = rng(seed);
+  const pot = WEGING(kleuren);
+  const kies = () => pot[Math.floor(random() * pot.length)];
+
+  const cx = breedte / 2;
+  const cy = hoogte / 2;
+  const straal = Math.min(breedte, hoogte) / 2 - Math.round(Math.min(breedte, hoogte) * 0.03);
+  const lood = Math.max(4, Math.round(straal * 0.022));
+
+  const ringen = [0.26, 0.52, 0.78, 1];
+  const spaken = [8, 8, 16, 16];
+
+  const vlakken = [];
+  ringen.forEach((buiten, ri) => {
+    const binnen = ri === 0 ? 0 : ringen[ri - 1];
+    const n = spaken[ri];
+    for (let i = 0; i < n; i++) {
+      const a1 = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const a2 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+      const rb = binnen * straal;
+      const rc = buiten * straal;
+      const punt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+
+      if (ri === 0) {
+        // Het hart is een gesloten roos van driehoeken rond het middelpunt.
+        vlakken.push(`<polygon points="${cx},${cy} ${punt(rc, a1)} ${punt(rc, a2)}" fill="${kies()}"/>`);
+      } else {
+        const groot = 0;
+        vlakken.push(
+          `<path d="M ${punt(rb, a1)} L ${punt(rc, a1)} A ${rc} ${rc} 0 ${groot} 1 ${punt(rc, a2)} L ${punt(rb, a2)} A ${rb} ${rb} 0 ${groot} 0 ${punt(rb, a1)} Z" fill="${kies()}"/>`,
+        );
+      }
+    }
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${breedte}" height="${hoogte}" viewBox="0 0 ${breedte} ${hoogte}">
+  <defs>
+    <radialGradient id="licht" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#FFFDF4"/>
+      <stop offset="60%" stop-color="#F4F6F0"/>
+      <stop offset="100%" stop-color="#DCE3DE"/>
+    </radialGradient>
+    <clipPath id="rond"><circle cx="${cx}" cy="${cy}" r="${straal}"/></clipPath>
+  </defs>
+  <g clip-path="url(#rond)">
+    <rect width="${breedte}" height="${hoogte}" fill="url(#licht)"/>
+    <g stroke="#14171B" stroke-width="${lood}" fill-opacity="0.9" stroke-linejoin="round">
+      ${vlakken.join("\n      ")}
+    </g>
+  </g>
+  <circle cx="${cx}" cy="${cy}" r="${straal}" fill="none" stroke="#14171B" stroke-width="${Math.round(straal * 0.055)}"/>
+</svg>`;
+}
+
+/** Kiest de juiste opbouw voor dit paneel. */
+function tekenPaneel(opties) {
+  return opties.rond ? roosSvg(opties) : paneelSvg(opties);
+}
+
 /** Het paneel in een donkere ruimte, zoals je het van binnenuit ziet. */
 async function hero(naam, opties) {
   const uit = 1800;
@@ -131,7 +196,7 @@ async function hero(naam, opties) {
   const paneelH = Math.round(paneelB * verhouding);
   const doekH = Math.round(paneelH + uit * marge * 2);
 
-  const svg = Buffer.from(paneelSvg({ ...opties, breedte: paneelB, hoogte: paneelH }));
+  const svg = Buffer.from(tekenPaneel({ ...opties, breedte: paneelB, hoogte: paneelH }));
   // density 72 = de SVG rendert op exact de maat die erin staat.
   const paneel = await sharp(svg, { density: 72 }).png().toBuffer();
 
@@ -177,13 +242,15 @@ async function detail(naam, opties, deel) {
   const verhouding = opties.hoogte / opties.breedte;
   const width = bron;
   const height = Math.round(bron * verhouding);
-  const svg = Buffer.from(paneelSvg({ ...opties, breedte: width, hoogte: height }));
+  const svg = Buffer.from(tekenPaneel({ ...opties, breedte: width, hoogte: height }));
   const vol = sharp(svg, { density: 72 });
 
   const bB = Math.round(width * 0.34);
   const bH = Math.round(bB * 0.72);
-  const left = Math.round((width - bB) * deel[0]);
-  const top = Math.round((height - bH) * deel[1]);
+  // Bij een rond venster naar het midden toe schuiven, anders snijd je in het zwart.
+  const krimp = opties.rond ? 0.45 : 1;
+  const left = Math.round((width - bB) / 2 + (width - bB) * (deel[0] - 0.5) * krimp);
+  const top = Math.round((height - bH) / 2 + (height - bH) * (deel[1] - 0.5) * krimp);
 
   await sharp(await vol.png().toBuffer())
     .extract({ left, top, width: bB, height: bH })
@@ -199,7 +266,14 @@ const PANELEN = {
   "deurpaneel-veldbloemen": { breedte: 600, hoogte: 300, seed: 63, kolommen: 4, rijen: 2, band: false, kleuren: [GLAS.zeegroen, GLAS.mosgroen, GLAS.honing] },
   "trappenhuis-den-haag": { breedte: 700, hoogte: 1600, seed: 15, kolommen: 3, rijen: 6, band: true, kleuren: [GLAS.kobalt, GLAS.lucht, GLAS.violet] },
   "schuifdeuren-utrecht": { breedte: 1900, hoogte: 800, seed: 92, kolommen: 7, rijen: 3, band: true, kleuren: [GLAS.robijn, GLAS.amber, GLAS.kobalt] },
+  "serrewand-berkel": { breedte: 2400, hoogte: 1100, seed: 134, kolommen: 8, rijen: 4, band: true, kleuren: [GLAS.zeegroen, GLAS.lucht, GLAS.honing] },
+  "voordeur-bergschenhoek": { breedte: 900, hoogte: 2000, seed: 77, kolommen: 3, rijen: 6, band: true, kleuren: [GLAS.amber, GLAS.roest, GLAS.diepblauw] },
+  "boerderijraam-zevenhuizen": { breedte: 1100, hoogte: 700, seed: 56, kolommen: 5, rijen: 3, band: false, kleuren: [GLAS.mosgroen, GLAS.honing, GLAS.rook] },
+  "roosvenster-kapel": { breedte: 1200, hoogte: 1200, seed: 3, rond: true, kleuren: [GLAS.diepblauw, GLAS.robijn, GLAS.amber, GLAS.violet] },
+  "kastdeurtjes-kralingen": { breedte: 450, hoogte: 900, seed: 108, kolommen: 2, rijen: 5, band: false, kleuren: [GLAS.zeegroen, GLAS.honing] },
+  "isolatieglas-pijnacker": { breedte: 1000, hoogte: 1400, seed: 41, kolommen: 4, rijen: 5, band: true, kleuren: [GLAS.lucht, GLAS.kobalt, GLAS.amber] },
 };
+
 
 await mkdir(UIT, { recursive: true });
 for (const [naam, opties] of Object.entries(PANELEN)) {

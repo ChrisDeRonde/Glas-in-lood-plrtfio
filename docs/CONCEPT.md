@@ -96,22 +96,40 @@ structuur, het glas de kleur, de site blijft stil.
 
 ## Bouwvolgorde
 
-1. ~~**Skelet**~~ — home, werk, projectpagina en contact staan er, met zes
-   projecten. Nog wel met voorbeeldinhoud: de site toont zelf een balk met wat
-   er nog ingevuld moet worden, en die verdwijnt vanzelf.
-2. **Atelier en verhaal** — atelierpagina, procesfoto's, verhaal per project.
-   Hier moet hij zelf het meeste aanleveren.
-3. **Archief en vindbaarheid** — overige projecten, filters, technieken, eigen
-   domein, SEO op regio.
+1. ~~**Skelet**~~ — home, werk, projectpagina en contact staan er, met twaalf
+   projecten. Nog met verzonnen inhoud; de site zegt dat zelf onderaan, en die
+   melding verdwijnt automatisch zodra de echte inhoud erin staat.
+2. ~~**Atelier en verhaal**~~ — de atelierpagina staat er: werkwijze in vier
+   stappen, uitleg over antiekglas, en per project een verhaal. Wat nog mist
+   zijn echte procesfoto's uit het atelier.
+3. **Archief en vindbaarheid** — filter op techniek werkt en is deelbaar via de
+   URL; sitemap en gestructureerde gegevens (LocalBusiness, VisualArtwork)
+   staan erin. Wat nog moet: een eigen domein en een pagina per techniek.
 4. **Zelf onderhouden** — alleen indien gewenst.
+
+## Techniek in de site
+
+- **Overgang tussen pagina's** — het aangeklikte paneel houdt zijn plek vast en
+  beweegt mee naar de projectpagina (view transitions). Uit bij
+  `prefers-reduced-motion`.
+- **Vergrootweergave** — native `<dialog>`: Escape sluit, focus blijft binnen,
+  pijltjes bladeren. De grote versies worden pas opgehaald bij openen.
+- **Filter op techniek** — zonder framework, met de keuze in de URL zodat een
+  gefilterd overzicht deelbaar is. Verbergt zichzelf zonder JavaScript.
+- **Toetsenbord** — pijltjes links en rechts gaan naar het vorige of volgende
+  project.
+- **Eén-bestandsversie** — `npm run eenbestand` bundelt de hele site inclusief
+  foto's en letters tot één HTML-bestand, om te kunnen laten zien zonder hosting.
 
 ## Open vragen
 
-1. Welke richting — A, B of C?
-2. Naam, en werkt hij onder een atelier- of bedrijfsnaam?
-3. In welke regio werkt hij?
-4. Hoeveel projecten, en hoeveel daarvan goed gefotografeerd?
-5. Opdrachten, vrij werk, restauratie — of alles?
-6. Wil hij later zelf projecten kunnen toevoegen?
+1. ~~Welke richting — A, B of C?~~ → A, gebouwd.
+2. ~~Naam?~~ → Martin de Ronde, Atelier De Ronde.
+3. **Klopt de regio?** Nu staat er Berkel en Rodenrijs / Zuid-Holland — verzonnen.
+4. **Hoeveel projecten zijn er echt, en hoeveel goed gefotografeerd?** Dit is
+   het enige dat de site nu nog tegenhoudt.
+5. **Opdrachten, vrij werk, restauratie — of alles?** Bepaalt of er een
+   "Te koop"-pagina komt.
+6. Wil hij later zelf projecten kunnen toevoegen, of doe jij dat?
 7. Domeinnaam al geregeld?
 8. Alleen Nederlands of ook Engels?

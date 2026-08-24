@@ -1,5 +1,7 @@
 ---
 import { site } from "../data/site";
+import { pad } from "../data/pad";
+import VoorbeeldMelding from "./VoorbeeldMelding.astro";
 const jaar = new Date().getFullYear();
 ---
 
@@ -17,11 +19,16 @@ const jaar = new Date().getFullYear();
     </div>
     <div class="kolom">
       <p class="label">Pagina's</p>
-      <p><a href="/werk/">Werk</a></p>
-      <p><a href="/contact/">Contact</a></p>
+      <p><a href={pad("/werk/")}>Werk</a></p>
+      <p><a href={pad("/atelier/")}>Atelier</a></p>
+      <p><a href={pad("/contact/")}>Contact</a></p>
     </div>
     <p class="klein">© {jaar} {site.naam}</p>
   </div>
+  <div class="omhulsel">
+    <VoorbeeldMelding />
+  </div>
+  <div class="ruimte"></div>
 </footer>
 
 <style>
@@ -29,7 +36,7 @@ const jaar = new Date().getFullYear();
     display: flex;
     flex-wrap: wrap;
     gap: clamp(28px, 6vw, 72px);
-    padding-block: clamp(40px, 6vw, 64px);
+    padding-block: clamp(40px, 6vw, 56px) clamp(20px, 3vw, 28px);
     color: var(--licht-2);
     font-size: 0.94rem;
   }
@@ -37,7 +44,13 @@ const jaar = new Date().getFullYear();
   .kolom {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 2px;
+  }
+
+  /* Genoeg hoogte om met een duim te raken — 24px tekst is te weinig. */
+  .kolom a {
+    display: inline-block;
+    padding-block: 7px;
   }
 
   .kolom .label {
@@ -49,5 +62,9 @@ const jaar = new Date().getFullYear();
     align-self: flex-end;
     color: var(--licht-3);
     font-size: 0.82rem;
+  }
+
+  .ruimte {
+    height: clamp(28px, 4vw, 44px);
   }
 </style>

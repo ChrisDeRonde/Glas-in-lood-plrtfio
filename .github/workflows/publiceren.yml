@@ -1,0 +1,56 @@
+# Bouwt de site bij elke push naar de hoofdbranch en zet hem op GitHub Pages.
+#
+# Eenmalig aanzetten: repo → Settings → Pages → Source: "GitHub Actions".
+# Daarna verschijnt de site op https://<gebruiker>.github.io/<repo>/
+name: Publiceren
+
+on:
+  push:
+    branches: [main]
+  # Ook met de hand te starten via het tabblad Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Eén publicatie tegelijk; een nieuwe push wacht netjes op de vorige.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Site bouwen
+        env:
+          # Op GitHub Pages staat de site in een submap met de naam van de repo.
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+          SITE_BASE: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publiceren:
+    needs: bouwen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

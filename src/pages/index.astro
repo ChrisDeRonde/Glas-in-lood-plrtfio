@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import Basis from "../layouts/Basis.astro";
 import ProjectKaart from "../components/ProjectKaart.astro";
 import { site } from "../data/site";
+import { pad } from "../data/pad";
 
 const alle = (await getCollection("projecten")).sort(
   (a, b) => a.data.volgorde - b.data.volgorde,
@@ -19,13 +20,13 @@ const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).
   {
     opener && (
       <section class="opener">
-        <div class="tekst">
+        <div class="tekst" data-reveal>
           <p class="label label-amber">Glas in lood · {site.regio}</p>
           <h1>Licht dat door glas komt, is een ander soort licht.</h1>
           <p class="pitch">{site.pitch}</p>
           <div class="knoppen">
-            <a class="knop knop-vol" href="/werk/">Bekijk het werk</a>
-            <a class="knop" href="/contact/">Iets laten maken</a>
+            <a class="knop knop-vol" href={pad("/werk/")}>Bekijk het werk</a>
+            <a class="knop" href={pad("/contact/")}>Iets laten maken</a>
           </div>
         </div>
         <div class="beeld">
@@ -37,6 +38,7 @@ const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).
             loading="eager"
             fetchpriority="high"
           />
+          <span class="veeg" aria-hidden="true"></span>
           <p class="bijschrift">
             {opener.data.titel}, {opener.data.plaats} — {opener.data.jaar}
           </p>
@@ -48,7 +50,7 @@ const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).
   <hr class="loodlijn" />
 
   <section class="sectie omhulsel">
-    <div class="sectiekop">
+    <div class="sectiekop" data-reveal>
       <p class="label">Uitgelicht</p>
       <h2>Recent werk</h2>
     </div>
@@ -56,7 +58,7 @@ const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).
       {uitgelicht.map((project) => <ProjectKaart project={project} />)}
     </div>
     <p class="meer">
-      <a class="knop" href="/werk/">Alle projecten</a>
+      <a class="knop" href={pad("/werk/")}>Alle projecten</a>
     </p>
   </section>
 
@@ -153,6 +155,40 @@ const uitgelicht = alle.filter((p) => p.data.uitgelicht && p.id !== opener?.id).
     background: linear-gradient(to right, var(--nacht), rgba(11, 13, 17, 0));
     z-index: 1;
     pointer-events: none;
+  }
+
+  /* Eén keer, bij het laden: een streep licht die over het paneel trekt —
+     zoals de zon die langs een raam schuift. Daarna gebeurt er niets meer. */
+  .veeg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 38%,
+      rgba(255, 252, 240, 0.16) 47%,
+      rgba(255, 252, 240, 0.3) 50%,
+      rgba(255, 252, 240, 0.16) 53%,
+      transparent 62%
+    );
+    background-size: 260% 100%;
+    background-position: 130% 0;
+    animation: veeg 2.6s cubic-bezier(0.35, 0, 0.2, 1) 0.55s both;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes veeg {
+    to {
+      background-position: -40% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .veeg {
+      animation: none;
+      opacity: 0;
+    }
   }
 
   .bijschrift {

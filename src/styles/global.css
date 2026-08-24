@@ -194,3 +194,62 @@ a:hover {
   background: transparent;
   color: var(--amber);
 }
+
+/* ── scroll-reveal ───────────────────────────────────────────
+   De verbergende stijl hangt aan .js, die meteen in de <head> wordt gezet.
+   Werkt JavaScript niet, dan staat alles gewoon zichtbaar. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--vertraging, 0ms);
+  will-change: opacity, transform;
+}
+
+.js [data-reveal].zichtbaar {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── overgangen tussen pagina's ──────────────────────────────
+   Het aangeklikte paneel houdt zijn naam vast en beweegt mee naar de
+   projectpagina; de rest vervaagt eromheen. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+}
+
+::view-transition-group(*) {
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ── kleine hulpmiddelen ─────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -7,9 +7,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "nieuw": "node scripts/nieuw-project.mjs",
+    "beelden": "node scripts/voorbeeldbeelden.mjs",
+    "letters": "node scripts/letters-ophalen.mjs",
+    "eenbestand": "node scripts/eenbestand.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.2.4",
     "sharp": "^0.35.3"
   },

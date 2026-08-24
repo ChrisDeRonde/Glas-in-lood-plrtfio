@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { pad } from "../data/pad";
 
 interface Props {
   project: CollectionEntry<"projecten">;
@@ -11,7 +12,7 @@ const { project, laden = "lazy" } = Astro.props;
 const { titel, plaats, jaar, beeld, beeldAlt, techniek } = project.data;
 ---
 
-<a class="kaart" href={`/werk/${project.id}/`}>
+<a class="kaart" href={pad(`/werk/${project.id}/`)} data-techniek={techniek}>
   <div class="lijst">
     <Image
       src={beeld}
@@ -19,6 +20,7 @@ const { titel, plaats, jaar, beeld, beeldAlt, techniek } = project.data;
       widths={[420, 700, 1000]}
       sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 33vw"
       loading={laden}
+      transition:name={`paneel-${project.id}`}
     />
   </div>
   <div class="onder">

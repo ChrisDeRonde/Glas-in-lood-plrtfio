@@ -1,0 +1,298 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Basis from "../layouts/Basis.astro";
+import { site } from "../data/site";
+import { pad } from "../data/pad";
+
+const projecten = await getCollection("projecten");
+const jaren = new Date().getFullYear() - site.sinds;
+const technieken = [...new Set(projecten.map((p) => p.data.techniek))];
+
+// Eén werkfoto als sfeerbeeld; de rest van de pagina is tekst.
+const sfeer = projecten.find((p) => p.data.details.length > 0)?.data.details[0];
+
+const stappen = [
+  {
+    naam: "De tekening",
+    tekst:
+      "Alles begint met een tekening op ware grootte, de cartoon. Daarop staat elk stuk glas ingetekend, met een nummer en de kleur erbij. Die tekening blijft de hele tijd op de werkbank liggen — er wordt letterlijk bovenop gebouwd.",
+  },
+  {
+    naam: "Snijden",
+    tekst:
+      "Elk stuk wordt met de hand gesneden en daarna bijgeknabbeld met een grofbek tot het precies binnen de lijn valt. Antiekglas is nergens even dik, dus meten helpt maar tot op zekere hoogte; het laatste stukje gaat op gevoel.",
+  },
+  {
+    naam: "Zetten",
+    tekst:
+      "De loodstrips worden stuk voor stuk om het glas gevouwen, van links onder naar rechts boven. Een raam van een vierkante meter telt al gauw tweehonderd stukken en evenzoveel verbindingen.",
+  },
+  {
+    naam: "Solderen en kitten",
+    tekst:
+      "Elke verbinding wordt aan beide kanten gesoldeerd. Daarna gaat er kit tussen het lood en het glas — dat maakt het paneel pas waterdicht én stijf. Zonder kit is een raam een slap ding.",
+  },
+];
+---
+
+<Basis
+  titel="Atelier"
+  omschrijving={`${site.naam} maakt en restaureert glas in lood in ${site.plaats}, sinds ${site.sinds}. Zo ontstaat een raam.`}
+>
+  <section class="sectie omhulsel">
+    <div class="kop" data-reveal>
+      <p class="label">Atelier</p>
+      <h1>Zo ontstaat een raam</h1>
+      <p class="lopend intro">
+        {site.naam} maakt sinds {site.sinds} glas in lood in {site.plaats} — dat is
+        inmiddels {jaren} jaar. Nieuw werk, restauratie, en alles wat daar tussenin
+        valt. Hieronder staat hoe een raam er in het echt aan toe gaat, want dat is
+        vaak precies wat mensen willen weten voordat ze iets laten maken.
+      </p>
+    </div>
+
+    <dl class="cijfers" data-reveal>
+      <div>
+        <dt class="label">Sinds</dt>
+        <dd>{site.sinds}</dd>
+      </div>
+      <div>
+        <dt class="label">Projecten getoond</dt>
+        <dd>{projecten.length}</dd>
+      </div>
+      <div>
+        <dt class="label">Technieken</dt>
+        <dd>{technieken.length}</dd>
+      </div>
+      <div>
+        <dt class="label">Werkgebied</dt>
+        <dd class="klein">{site.regio}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel">
+    <div class="sectiekop" data-reveal>
+      <p class="label">Werkwijze</p>
+      <h2>Vier stappen, in deze volgorde</h2>
+    </div>
+
+    <div class="werkwijze">
+      <ol class="stappen">
+        {
+          stappen.map((stap, i) => (
+            <li data-reveal style={`--vertraging:${i * 70}ms`}>
+              <span class="nummer label">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{stap.naam}</h3>
+                <p>{stap.tekst}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      {
+        sfeer && (
+          <figure class="sfeer" data-reveal>
+            <Image
+              src={sfeer.beeld}
+              alt={sfeer.alt}
+              widths={[500, 900]}
+              sizes="(max-width: 900px) 100vw, 40vw"
+              loading="lazy"
+            />
+            <figcaption>{sfeer.bijschrift}</figcaption>
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel">
+    <div class="tweeluik">
+      <div class="sectiekop" data-reveal>
+        <p class="label">Materiaal</p>
+        <h2>Waarom oud glas anders is</h2>
+      </div>
+      <div class="lopend" data-reveal>
+        <p>
+          Bijna al het gekleurde glas dat hier de deur uit gaat is <strong>antiekglas</strong>:
+          met de mond geblazen, in een cilinder, daarna
+          opengesneden en plat gewalst. Daardoor zit er beweging in — lichte
+          strepen, kleine belletjes, een dikte die nergens gelijk is.
+        </p>
+        <p>
+          Machinaal glas is vlak en gelijkmatig, en dat is precies het probleem:
+          het licht komt er overal even hard doorheen. Bij antiekglas breekt het
+          licht bij elke oneffenheid een beetje. Dat is waarom een oud raam leeft
+          en een nieuwe imitatie er dood uitziet.
+        </p>
+        <p>
+          Voor <strong>opaalglas</strong> geldt hetzelfde in het wit: het is niet
+          gewoon melkglas maar glas met wolken erin, en die wolken bepalen hoe
+          zacht het licht wordt.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="loodlijn" />
+
+  <section class="sectie omhulsel oproep" data-reveal>
+    <h2>Iets in gedachten?</h2>
+    <p class="lopend">
+      Een gesprek en een eerste schets kosten niets. Stuur een foto van het
+      kozijn met de maat erbij, dan kan het antwoord meteen ergens over gaan.
+    </p>
+    <p><a class="knop knop-vol" href={pad("/contact/")}>Neem contact op</a></p>
+  </section>
+</Basis>
+
+<style>
+  .kop {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: clamp(32px, 5vw, 52px);
+  }
+
+  .intro {
+    margin-top: 4px;
+  }
+
+  .cijfers {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 1px;
+    background: var(--lijn);
+    border: 1px solid var(--lijn);
+  }
+
+  .cijfers > div {
+    background: var(--nacht);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cijfers dd {
+    margin: 0;
+    font-family: var(--titel);
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cijfers dd.klein {
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+  }
+
+  .werkwijze {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .werkwijze {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stappen {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stappen li {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: 18px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--lijn);
+  }
+
+  .stappen li:first-child {
+    padding-top: 0;
+  }
+
+  .stappen li:last-child {
+    border-bottom: 0;
+  }
+
+  .nummer {
+    padding-top: 6px;
+  }
+
+  .stappen h3 {
+    margin-bottom: 7px;
+  }
+
+  .stappen p {
+    color: var(--licht-2);
+    font-size: 0.96rem;
+    max-width: 54ch;
+  }
+
+  .sfeer {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 92px;
+  }
+
+  @media (max-width: 900px) {
+    .sfeer {
+      position: static;
+    }
+  }
+
+  .sfeer :global(img) {
+    width: 100%;
+    border: 1px solid var(--lijn);
+  }
+
+  .sfeer figcaption {
+    color: var(--licht-3);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .tweeluik {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .tweeluik .sectiekop {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 780px) {
+    .tweeluik {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .oproep {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: flex-start;
+  }
+</style>

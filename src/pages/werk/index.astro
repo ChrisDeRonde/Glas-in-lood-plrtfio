@@ -2,44 +2,209 @@
 import { getCollection } from "astro:content";
 import Basis from "../../layouts/Basis.astro";
 import ProjectKaart from "../../components/ProjectKaart.astro";
+import { site } from "../../data/site";
 
 const projecten = (await getCollection("projecten")).sort(
   (a, b) => a.data.volgorde - b.data.volgorde,
 );
+
+// Alleen technieken die daadwerkelijk voorkomen, met hun aantal erbij.
+const tellingen = new Map<string, number>();
+for (const p of projecten) {
+  tellingen.set(p.data.techniek, (tellingen.get(p.data.techniek) ?? 0) + 1);
+}
+const technieken = [...tellingen.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
 <Basis
   titel="Werk"
-  omschrijving="Overzicht van glas-in-loodprojecten: nieuw werk, brandschilderen en restauratie."
+  omschrijving={`Glas-in-loodprojecten van ${site.naam}: nieuw werk, brandschilderen en restauratie in ${site.regio}.`}
 >
   <section class="sectie omhulsel">
-    <div class="sectiekop">
+    <div class="sectiekop" data-reveal>
       <p class="label">{projecten.length} projecten</p>
       <h1>Werk</h1>
       <p class="lopend">
-        Nieuw werk en restauraties, van kleine deurpanelen tot hele kerkramen.
+        Nieuw werk en restauraties, van kleine kastdeurtjes tot hele kerkramen.
         Klik door voor de maten, het glas en het verhaal erachter.
       </p>
     </div>
 
-    <div class="raster">
+    <div class="filters" data-filters>
+      <button type="button" class="chip aan" data-techniek="alles" aria-pressed="true">
+        Alles <span class="telling">{projecten.length}</span>
+      </button>
+      {
+        technieken.map(([naam, aantal]) => (
+          <button type="button" class="chip" data-techniek={naam} aria-pressed="false">
+            {naam} <span class="telling">{aantal}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="uitslag sr-only" role="status" aria-live="polite" data-uitslag></p>
+
+    <div class="raster" data-raster>
       {
         projecten.map((project, i) => (
           <ProjectKaart project={project} laden={i < 3 ? "eager" : "lazy"} />
         ))
       }
     </div>
+
+    <p class="leeg" data-leeg hidden>Geen projecten in deze techniek.</p>
   </section>
 </Basis>
 
 <style>
+  .sectiekop .lopend {
+    margin-top: 4px;
+  }
+
+  /* Zonder JavaScript heeft filteren geen zin — dan staat alles er toch al. */
+  .filters {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: clamp(26px, 3.5vw, 40px);
+  }
+
+  :global(.js) .filters {
+    display: flex;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid var(--lijn);
+    background: transparent;
+    color: var(--licht-2);
+    font-family: var(--tekst);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .chip:hover {
+    border-color: var(--lijn-fel);
+    color: var(--licht);
+  }
+
+  .chip.aan {
+    border-color: var(--amber);
+    color: var(--nacht);
+    background: var(--amber);
+  }
+
+  .telling {
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
   .raster {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: clamp(24px, 3.5vw, 44px);
   }
 
-  .sectiekop .lopend {
-    margin-top: 4px;
+  /* Wegvallen en terugkomen bij het filteren, met een klein verloop per kaart. */
+  .raster :global(.kaart) {
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease;
+  }
+
+  .raster :global(.kaart[hidden]) {
+    display: none;
+  }
+
+  .raster.wisselt :global(.kaart) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .leeg {
+    color: var(--licht-2);
+    padding-block: 40px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .raster :global(.kaart),
+    .raster.wisselt :global(.kaart) {
+      transition: none;
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>
+
+<script>
+  function filter() {
+    const balk = document.querySelector<HTMLElement>("[data-filters]");
+    const raster = document.querySelector<HTMLElement>("[data-raster]");
+    const leeg = document.querySelector<HTMLElement>("[data-leeg]");
+    const uitslag = document.querySelector<HTMLElement>("[data-uitslag]");
+    if (!balk || !raster) return;
+
+    const kaarten = [...raster.querySelectorAll<HTMLElement>(".kaart")];
+    const chips = [...balk.querySelectorAll<HTMLButtonElement>(".chip")];
+    const stil = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function pas(keuze: string, viaKlik: boolean) {
+      const zichtbaar = kaarten.filter(
+        (k) => keuze === "alles" || k.dataset.techniek === keuze,
+      );
+
+      const toepassen = () => {
+        kaarten.forEach((k) => {
+          k.hidden = !zichtbaar.includes(k);
+        });
+        if (leeg) leeg.hidden = zichtbaar.length > 0;
+        if (uitslag) {
+          uitslag.textContent =
+            keuze === "alles"
+              ? `Alle ${zichtbaar.length} projecten getoond.`
+              : `${zichtbaar.length} project${zichtbaar.length === 1 ? "" : "en"} in de techniek ${keuze}.`;
+        }
+        raster!.classList.remove("wisselt");
+      };
+
+      if (viaKlik && !stil) {
+        raster!.classList.add("wisselt");
+        window.setTimeout(toepassen, 180);
+      } else {
+        toepassen();
+      }
+
+      chips.forEach((c) => {
+        const aan = c.dataset.techniek === keuze;
+        c.classList.toggle("aan", aan);
+        c.setAttribute("aria-pressed", String(aan));
+      });
+
+      // In de URL bijhouden, zodat een gefilterd overzicht deelbaar is.
+      const url = new URL(window.location.href);
+      if (keuze === "alles") url.searchParams.delete("techniek");
+      else url.searchParams.set("techniek", keuze);
+      window.history.replaceState({}, "", url);
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => pas(chip.dataset.techniek ?? "alles", true));
+    });
+
+    const start = new URL(window.location.href).searchParams.get("techniek");
+    if (start && chips.some((c) => c.dataset.techniek === start)) pas(start, false);
+  }
+
+  document.addEventListener("astro:page-load", filter);
+</script>

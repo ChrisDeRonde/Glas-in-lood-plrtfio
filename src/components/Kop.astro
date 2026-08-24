@@ -1,23 +1,32 @@
 ---
 import { site } from "../data/site";
+import { pad } from "../data/pad";
 
 const paden = [
-  { naam: "Werk", pad: "/werk/" },
-  { naam: "Contact", pad: "/contact/" },
+  { naam: "Werk", pad: pad("/werk/") },
+  { naam: "Atelier", pad: pad("/atelier/") },
+  { naam: "Contact", pad: pad("/contact/") },
 ];
 const hier = Astro.url.pathname;
+const actief = (p: string) => hier === p || (p !== pad("/") && hier.startsWith(p));
 ---
 
 <header>
   <div class="omhulsel balk">
-    <a class="merk" href="/">
+    <a class="merk" href={pad("/")}>
       <span class="naam">{site.naam}</span>
-      <span class="vak label">Glas in lood</span>
+      <span class="vak label">Glas in lood · {site.plaats}</span>
     </a>
-    <nav aria-label="Hoofdmenu">
+
+    <button class="schakelaar" type="button" aria-expanded="false" aria-controls="hoofdmenu">
+      <span class="strepen" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr">Menu</span>
+    </button>
+
+    <nav id="hoofdmenu" aria-label="Hoofdmenu">
       {
-        paden.map(({ naam, pad }) => (
-          <a href={pad} aria-current={hier.startsWith(pad) ? "page" : undefined}>
+        paden.map(({ naam, pad: p }) => (
+          <a href={p} aria-current={actief(p) ? "page" : undefined}>
             {naam}
           </a>
         ))
@@ -29,14 +38,26 @@ const hier = Astro.url.pathname;
 <style>
   header {
     border-bottom: 1px solid var(--lijn);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--nacht) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  /* Zonder color-mix/backdrop-filter (oudere browsers) gewoon dicht. */
+  @supports not (backdrop-filter: blur(1px)) {
+    header {
+      background: var(--nacht);
+    }
   }
 
   .balk {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding-block: 20px;
+    gap: 20px;
+    padding-block: 18px;
   }
 
   .merk {
@@ -48,18 +69,18 @@ const hier = Astro.url.pathname;
 
   .naam {
     font-family: var(--titel);
-    font-size: 1.5rem;
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
     line-height: 1;
     letter-spacing: 0.01em;
   }
 
   .vak {
-    font-size: 0.62rem;
+    font-size: 0.6rem;
   }
 
   nav {
     display: flex;
-    gap: clamp(18px, 3vw, 34px);
+    gap: clamp(16px, 3vw, 34px);
   }
 
   nav a {
@@ -69,7 +90,7 @@ const hier = Astro.url.pathname;
     text-transform: uppercase;
     text-decoration: none;
     color: var(--licht-2);
-    padding-block: 4px;
+    padding-block: 6px;
     border-bottom: 1px solid transparent;
     transition: color 0.2s ease, border-color 0.2s ease;
   }
@@ -82,4 +103,121 @@ const hier = Astro.url.pathname;
     color: var(--licht);
     border-bottom-color: var(--amber);
   }
+
+  .schakelaar {
+    display: none;
+    background: none;
+    border: 1px solid var(--lijn-fel);
+    padding: 11px 12px;
+    cursor: pointer;
+    color: var(--licht);
+  }
+
+  .strepen {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 20px;
+  }
+
+  .strepen i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.28s ease, opacity 0.28s ease;
+  }
+
+  /* Bij een open menu worden de drie strepen een kruis. */
+  .schakelaar[aria-expanded="true"] .strepen i:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  .schakelaar[aria-expanded="true"] .strepen i:nth-child(2) {
+    opacity: 0;
+  }
+  .schakelaar[aria-expanded="true"] .strepen i:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .schakelaar {
+      display: block;
+    }
+
+    nav {
+      position: absolute;
+      inset: 100% 0 auto 0;
+      flex-direction: column;
+      gap: 0;
+      background: var(--nacht);
+      border-bottom: 1px solid var(--lijn);
+      padding: 0 var(--marge) 12px;
+      display: none;
+    }
+
+    nav.open {
+      display: flex;
+    }
+
+    nav a {
+      padding-block: 15px;
+      border-bottom: 1px solid var(--lijn);
+      font-size: 0.9rem;
+    }
+
+    nav a:last-child {
+      border-bottom: 0;
+    }
+
+    nav a[aria-current="page"] {
+      border-bottom-color: var(--lijn);
+      color: var(--amber);
+    }
+  }
 </style>
+
+<script>
+  let globaalGebonden = false;
+
+  function menu() {
+    const knop = document.querySelector<HTMLButtonElement>(".schakelaar");
+    const nav = document.querySelector<HTMLElement>("#hoofdmenu");
+    if (!knop || !nav) return;
+
+    const sluit = () => {
+      knop.setAttribute("aria-expanded", "false");
+      nav.classList.remove("open");
+    };
+
+    knop.addEventListener("click", () => {
+      const open = knop.getAttribute("aria-expanded") === "true";
+      knop.setAttribute("aria-expanded", String(!open));
+      nav.classList.toggle("open", !open);
+    });
+
+    // Sluiten zodra er een keuze gemaakt is.
+    nav.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).tagName === "A") sluit();
+    });
+
+    // Escape hangt aan het document en hoeft dus maar één keer gebonden te worden.
+    if (!globaalGebonden) {
+      globaalGebonden = true;
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        document.querySelector(".schakelaar")?.setAttribute("aria-expanded", "false");
+        document.querySelector("#hoofdmenu")?.classList.remove("open");
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", menu);
+</script>

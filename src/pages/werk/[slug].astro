@@ -1,8 +1,10 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { getCollection, render } from "astro:content";
 import Basis from "../../layouts/Basis.astro";
 import Specificaties from "../../components/Specificaties.astro";
+import { pad } from "../../data/pad";
+import { site } from "../../data/site";
 
 export async function getStaticPaths() {
   const projecten = (await getCollection("projecten")).sort(
@@ -23,36 +25,74 @@ const { project, vorige, volgende } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
 const alleen = vorige.id === project.id;
+
+// Grote versies voor de vergrootweergave. getImage maakt alleen de URL aan —
+// het bestand wordt pas opgehaald als iemand daadwerkelijk vergroot.
+const groot = async (bron: ImageMetadata) =>
+  (await getImage({ src: bron, width: Math.min(bron.width, 1800), format: "webp" })).src;
+
+const vergrotingen = [
+  { url: await groot(d.beeld), alt: d.beeldAlt, bijschrift: `${d.titel}, ${d.plaats} — ${d.jaar}` },
+  ...(await Promise.all(
+    d.details.map(async (detail) => ({
+      url: await groot(detail.beeld),
+      alt: detail.alt,
+      bijschrift: detail.bijschrift,
+    })),
+  )),
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  name: d.titel,
+  artform: "Glas in lood",
+  artMedium: d.glassoorten.join(", "),
+  dateCreated: String(d.jaar),
+  width: { "@type": "QuantitativeValue", value: d.breedte, unitCode: "MMT" },
+  height: { "@type": "QuantitativeValue", value: d.hoogte, unitCode: "MMT" },
+  creator: { "@type": "Person", name: site.naam },
+  contentLocation: { "@type": "Place", name: d.plaats },
+};
 ---
 
 <Basis
   titel={`${d.titel}, ${d.plaats}`}
-  omschrijving={`${d.techniek}, ${d.breedte} × ${d.hoogte} mm, ${d.jaar}. ${d.plaats}.`}
+  omschrijving={`${d.techniek}, ${d.breedte} × ${d.hoogte} mm, ${d.jaar}. ${d.plaats}. ${site.naam}, glas in lood.`}
+  schema={schema}
 >
-  <article>
+  <article
+    data-project
+    data-vorige={alleen ? undefined : pad(`/werk/${vorige.id}/`)}
+    data-volgende={alleen ? undefined : pad(`/werk/${volgende.id}/`)}
+  >
     <div class="hoofdbeeld">
-      <Image
-        src={d.beeld}
-        alt={d.beeldAlt}
-        widths={[800, 1400, 1800]}
-        sizes="(max-width: 1240px) 100vw, 1240px"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <button class="vergroten" type="button" data-vergroot="0">
+        <Image
+          src={d.beeld}
+          alt={d.beeldAlt}
+          widths={[800, 1400, 1800]}
+          sizes="(max-width: 1240px) 100vw, 1240px"
+          loading="eager"
+          fetchpriority="high"
+          transition:name={`paneel-${project.id}`}
+        />
+        <span class="loep" aria-hidden="true">Vergroten</span>
+      </button>
     </div>
 
     <div class="omhulsel">
-      <header class="kop">
+      <header class="kop" data-reveal>
         <p class="label label-amber">{d.techniek} · {d.jaar}</p>
         <h1>{d.titel}</h1>
         <p class="plaats">{d.plaats}</p>
       </header>
 
       <div class="tweeluik">
-        <div class="verhaal lopend">
+        <div class="verhaal lopend" data-reveal>
           <Content />
         </div>
-        <aside class="specs">
+        <aside class="specs" data-reveal>
           <p class="label">Specificaties</p>
           <Specificaties data={d} />
         </aside>
@@ -61,17 +101,22 @@ const alleen = vorige.id === project.id;
       {
         d.details.length > 0 && (
           <section class="details">
-            <p class="label">Detail</p>
+            <p class="label" data-reveal>
+              Detail
+            </p>
             <div class="detailraster">
-              {d.details.map((detail) => (
-                <figure>
-                  <Image
-                    src={detail.beeld}
-                    alt={detail.alt}
-                    widths={[600, 1000, 1400]}
-                    sizes="(max-width: 780px) 100vw, 50vw"
-                    loading="lazy"
-                  />
+              {d.details.map((detail, i) => (
+                <figure data-reveal style={`--vertraging:${i * 90}ms`}>
+                  <button class="vergroten" type="button" data-vergroot={String(i + 1)}>
+                    <Image
+                      src={detail.beeld}
+                      alt={detail.alt}
+                      widths={[600, 1000, 1400]}
+                      sizes="(max-width: 780px) 100vw, 50vw"
+                      loading="lazy"
+                    />
+                    <span class="loep" aria-hidden="true">Vergroten</span>
+                  </button>
                   <figcaption>{detail.bijschrift}</figcaption>
                 </figure>
               ))}
@@ -86,11 +131,11 @@ const alleen = vorige.id === project.id;
     {
       !alleen && (
         <nav class="omhulsel doorloop" aria-label="Andere projecten">
-          <a href={`/werk/${vorige.id}/`}>
+          <a href={pad(`/werk/${vorige.id}/`)}>
             <span class="label">Vorige</span>
             <span class="wat">{vorige.data.titel}</span>
           </a>
-          <a href={`/werk/${volgende.id}/`} class="rechts">
+          <a href={pad(`/werk/${volgende.id}/`)} class="rechts">
             <span class="label">Volgende</span>
             <span class="wat">{volgende.data.titel}</span>
           </a>
@@ -98,6 +143,19 @@ const alleen = vorige.id === project.id;
       )
     }
   </article>
+
+  <!-- Vergrootweergave. Native <dialog>: Escape sluit, focus blijft binnen. -->
+  <dialog class="vergroting" aria-label="Vergrote weergave">
+    <div class="doek">
+      <img alt="" />
+      <p class="onderschrift"></p>
+    </div>
+    <button class="dicht" type="button" aria-label="Sluiten">×</button>
+    <button class="blader terug" type="button" aria-label="Vorige foto">‹</button>
+    <button class="blader verder" type="button" aria-label="Volgende foto">›</button>
+  </dialog>
+
+  <script is:inline type="application/json" data-vergrotingen set:html={JSON.stringify(vergrotingen)} />
 </Basis>
 
 <style>
@@ -108,9 +166,48 @@ const alleen = vorige.id === project.id;
     padding-top: clamp(24px, 4vw, 44px);
   }
 
-  .hoofdbeeld :global(img) {
+  .vergroten {
+    display: block;
+    position: relative;
     width: 100%;
+    padding: 0;
     border: 1px solid var(--lijn);
+    background: var(--nacht);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+
+  .vergroten :global(img) {
+    width: 100%;
+    display: block;
+    transition: filter 0.4s ease;
+  }
+
+  .vergroten:hover :global(img) {
+    filter: brightness(1.05);
+  }
+
+  .loep {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    font-family: var(--tekst);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--nacht);
+    background: var(--amber);
+    padding: 5px 10px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .vergroten:hover .loep,
+  .vergroten:focus-visible .loep {
+    opacity: 1;
+    transform: none;
   }
 
   .kop {
@@ -143,7 +240,6 @@ const alleen = vorige.id === project.id;
     }
   }
 
-  /* De inhoud van het Markdown-bestand komt hier binnen. */
   .verhaal :global(p) {
     margin: 0 0 1.15em;
   }
@@ -154,7 +250,7 @@ const alleen = vorige.id === project.id;
 
   .specs {
     position: sticky;
-    top: 32px;
+    top: 96px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -184,11 +280,6 @@ const alleen = vorige.id === project.id;
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-
-  figure :global(img) {
-    width: 100%;
-    border: 1px solid var(--lijn);
   }
 
   figcaption {
@@ -227,4 +318,178 @@ const alleen = vorige.id === project.id;
   .doorloop a:hover .wat {
     color: var(--amber);
   }
+
+  /* ── vergrootweergave ── */
+  .vergroting {
+    width: min(100vw, 1600px);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--licht);
+    overflow: hidden;
+  }
+
+  .vergroting::backdrop {
+    background: rgba(5, 6, 9, 0.94);
+    backdrop-filter: blur(6px);
+  }
+
+  .doek {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: clamp(48px, 7vw, 72px) clamp(48px, 8vw, 96px);
+  }
+
+  .doek img {
+    max-width: 100%;
+    max-height: calc(100dvh - 190px);
+    object-fit: contain;
+    border: 1px solid var(--lijn);
+  }
+
+  .onderschrift {
+    color: var(--licht-2);
+    font-size: 0.92rem;
+    text-align: center;
+    max-width: 60ch;
+  }
+
+  .vergroting button {
+    position: absolute;
+    background: transparent;
+    border: 1px solid var(--lijn-fel);
+    color: var(--licht);
+    cursor: pointer;
+    line-height: 1;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .vergroting button:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .dicht {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .blader {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 64px;
+    font-size: 1.8rem;
+  }
+
+  .terug {
+    left: 12px;
+  }
+
+  .verder {
+    right: 12px;
+  }
+
+  @media (max-width: 620px) {
+    .doek {
+      padding: 64px 12px 88px;
+    }
+    .blader {
+      top: auto;
+      bottom: 16px;
+      transform: none;
+      height: 48px;
+    }
+    .terug {
+      left: 50%;
+      margin-left: -52px;
+    }
+    .verder {
+      right: 50%;
+      margin-right: -52px;
+    }
+  }
 </style>
+
+<script>
+  interface Vergroting {
+    url: string;
+    alt: string;
+    bijschrift: string;
+  }
+
+  let paginaGebonden = false;
+
+  function projectpagina() {
+    const artikel = document.querySelector<HTMLElement>("[data-project]");
+    const dialoog = document.querySelector<HTMLDialogElement>(".vergroting");
+    const bron = document.querySelector<HTMLScriptElement>("[data-vergrotingen]");
+    if (!artikel || !dialoog || !bron) return;
+
+    const beelden: Vergroting[] = JSON.parse(bron.textContent ?? "[]");
+    const doek = dialoog.querySelector("img")!;
+    const onderschrift = dialoog.querySelector<HTMLElement>(".onderschrift")!;
+    let huidig = 0;
+
+    const toon = (i: number) => {
+      huidig = (i + beelden.length) % beelden.length;
+      const b = beelden[huidig];
+      doek.src = b.url;
+      doek.alt = b.alt;
+      onderschrift.textContent = b.bijschrift;
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-vergroot]").forEach((knop) => {
+      knop.addEventListener("click", () => {
+        toon(Number(knop.dataset.vergroot));
+        dialoog.showModal();
+      });
+    });
+
+    dialoog.querySelector(".dicht")!.addEventListener("click", () => dialoog.close());
+    dialoog.querySelector(".terug")!.addEventListener("click", () => toon(huidig - 1));
+    dialoog.querySelector(".verder")!.addEventListener("click", () => toon(huidig + 1));
+
+    // Klikken naast de foto sluit ook.
+    dialoog.addEventListener("click", (e) => {
+      if (e.target === dialoog) dialoog.close();
+    });
+
+    if (beelden.length < 2) {
+      dialoog.querySelectorAll(".blader").forEach((k) => k.remove());
+    }
+
+    // Pijltjes: binnen de vergroting bladeren, daarbuiten naar het vorige of
+    // volgende project. Eén keer binden, want het document blijft bestaan.
+    if (paginaGebonden) return;
+    paginaGebonden = true;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const open = document.querySelector<HTMLDialogElement>(".vergroting[open]");
+      if (open) {
+        e.preventDefault();
+        (open.querySelector(e.key === "ArrowLeft" ? ".terug" : ".verder") as HTMLButtonElement)?.click();
+        return;
+      }
+
+      const doel = document.querySelector<HTMLElement>("[data-project]");
+      const naar = e.key === "ArrowLeft" ? doel?.dataset.vorige : doel?.dataset.volgende;
+      if (naar) window.location.href = naar;
+    });
+  }
+
+  document.addEventListener("astro:page-load", projectpagina);
+</script>
